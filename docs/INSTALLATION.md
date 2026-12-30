@@ -39,3 +39,11 @@ Os catálogos [0.6B](https://ollama.com/library/qwen3:0.6b) e [1.7B](https://oll
 F5 permite escolher a pasta com dosvox.exe. VOXIA_DOSVOX indica uma pasta e prevalece na abertura seguinte. DOSVOX_EXE indica o executável alternativo. A descoberta também usa a raiz do sistema com Winvox e o PATH. Para registro R, X, use F7, D com o INI ativo, após fechar o DOSVOX e autorizar a alteração. Evite iniOriginal. Se o nome curto do Windows estiver indisponível, use uma pasta sem espaços nem vírgulas. A remoção e a restauração ficam em F5. Restaurar substitui o INI inteiro, inclusive alterações posteriores, após backup e confirmação.
 
 VOXIA_CODEX, VOXIA_CLAUDE e VOXIA_NODE indicam executáveis confiáveis. Há descoberta das instalações usuais e pelo PATH. Codex via npm também pode usar Node.js. Faça o login no programa correspondente antes de selecioná-lo. As APIs são opcionais e independentes das assinaturas de chat. Consulte o manual para a configuração.
+
+## Instalação portátil na pasta de desenvolvimento
+
+O utilitário auxiliar usa Python 3.11 ou posterior e uma unidade NTFS. O aplicativo continua em C# e não depende de Python para uso normal. Com out\VoxIA.exe e out\Benchmark.exe compilados, execute Instalar-IA.cmd no Explorador de Arquivos. Reserve 10 GiB e mantenha a conexão durante os downloads. Use uma pasta confiável. Não é preciso elevar permissões.
+
+O utilitário usa as versões estáveis indicadas pelas APIs de releases de ollama/ollama e ggml-org/llama.cpp. Verifica o SHA-256 publicado para cada ZIP e o cabeçalho PE x64. Usa a pasta out\motores, baixa os dois Qwen3 pelo Ollama, verifica a quantização Q4_K_M e o hash da camada GGUF e cria links físicos para o llama.cpp. Não modifique o conteúdo desses arquivos, pois os dois motores compartilham os mesmos dados. A porta 11434 precisa estar livre. Um processo externo não é encerrado pelo instalador.
+
+Após instalar, use Abrir-VoxIA.cmd para carregar os caminhos e iniciar o servidor Ollama em loopback durante a sessão do VoxIA. Os resultados do benchmark ficam em out\benchmark-local.txt. O script não faz parte do ZIP experimental anterior. A instalação com downloads reais ainda requer validação.
