@@ -1,24 +1,14 @@
-﻿VoxIA 0.4 experimental para Windows 64 bits com .NET Framework 4.8
+﻿VoxIA 0.5 • prioridade local. No editor, F1 ou F9 abre o menu. F5 lê a seleção ou todo o texto. F8 interrompe a leitura. F6 repete a última orientação.
+VoxIA 0.5 experimental local para Windows 64 bits com .NET Framework 4.8
 
-Extraia todos os arquivos do ZIP para uma pasta sua. Abra VoxIA.exe.
-O aplicativo é independente. Para a abertura com o logo e as gravações originais,
-é preciso ter o DOSVOX em C:\Winvox. Sem ele, o VoxIA tenta usar a voz do Windows.
-O executável não tem assinatura digital. Caso o Windows bloqueie a abertura,
-anote o aviso para o Jonas. Não desative as proteções do computador.
+Extraia o ZIP. Abra VoxIA.exe. O aplicativo não tem assinatura digital. Se o Windows bloquear, mantenha as proteções ativas e registre o aviso.
+O programa passou nos testes simulados. A validação com modelos reais ainda está pendente. Este pacote não inclui modelos, chaves, contas ou binários de terceiros.
 
-Primeiro teste, sem conta e sem internet
-1. Confira se a saudação corresponde ao horário e se a pergunta é falada.
-2. Tecle F9, percorra as opções com as setas e volte com Esc.
-3. Tecle E, digite uma frase, use F5 para ler e F8 para interromper. Esc volta.
-4. Na tela inicial, F5 abre Conexões e instalações. Esc volta.
-5. Esc na tela inicial pede confirmação para sair. S confirma e N cancela.
+1. Abra com E o editor, escreva uma frase e tecle F5. F8 interrompe a leitura. F1 abre o menu. Esc volta.
+2. F4 abre a seleção de IA com Ollama local selecionado. Enter abre a conversa. Nenhum serviço externo é escolhido automaticamente.
+3. Sem modelo instalado, use F5 no início para configurar o serviço. Leia INSTALLATION.md antes de baixar arquivos. Se a consulta local falhar, F4 na conversa abre a configuração.
+4. Com o modelo instalado e o servidor em execução, envie uma pergunta fictícia com Ctrl Enter. Esc cancela. F6 repete. Ctrl e as setas para cima e para baixo percorrem respostas.
+5. F2 abre o ditado opcional do Windows. Ele pode enviar áudio à Microsoft. Diga “parar de ouvir” antes de usar F5. Windows + Alt + H acessa o painel.
+6. Antes de usar serviços pagos, agentes ou comandos diretos, leia Manual.txt e SECURITY.md. Nunca digite senhas ou chaves na pergunta.
 
-Teste opcional com microfone e internet
-No editor, pressione F2 e confirme para abrir o ditado do Windows. Diga uma frase fictícia. Pare o microfone pelo painel ou Windows + H. Use F5 para conferir. O Windows pode enviar áudio à Microsoft.
-Na conversa, F2 também dita. Revise antes de usar Ctrl Enter. F3 propõe alterações no TXT aberto. Leia Manual.txt antes de testar com arquivos.
-
-Para conversar com IA, use F4. É preciso configurar um serviço ou modelo.
-Este pacote não traz contas, chaves nem modelos. Consulte Manual.txt.
-Use perguntas fictícias. Não envie senhas, chaves ou dados pessoais.
-Para relatar problemas, informe a tecla usada, o que apareceu e o que ouviu.
-
+Para relatar um erro, anote a tecla, o que esperava ouvir e o ocorrido. Não compartilhe dados pessoais, documentos nem chaves.

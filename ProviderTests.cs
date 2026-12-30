@@ -96,6 +96,45 @@ partial class VoxIA {
             "data: {\"choices\":[{\"delta\":{\"content\":\"nk>oculto</think>Olá\"}}]}\ndata: [DONE]\n";
         AssertQA(await local.Read(new StringReader(events),x=>received+=x,ct)=="Olá"&&!received.Contains("oculto"),"llama SSE");
     }
+    IProvider testProvider;
+    void FinishTestOperation(){
+        var watch=Stopwatch.StartNew();
+        while(pending!=null&&watch.ElapsedMilliseconds<5000){
+            Application.DoEvents();Thread.Sleep(5);
+        }
+        AssertQA(pending==null&&!question.ReadOnly&&question.CanFocus,"término e foco");
+    }
+    void TestConversation(){
+        var key=new Message();
+        testProvider=new MockProvider();
+        Chat();
+        try{
+            question.Text="Pergunta fictícia";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            FinishTestOperation();
+            AssertQA(question.Text=="" && history.Text.Contains("Olá. Ação concluída."),"conversa local");
+            ProcessCmdKey(ref key,Keys.F6);
+            AssertQA(last=="Olá. Ação concluída.","F6");
+            using(var snap=new System.Drawing.Bitmap(Width,Height)){
+                DrawToBitmap(snap,new System.Drawing.Rectangle(0,0,Width,Height));snap.Save("conversa.png");
+            }
+            question.Text="Cancelar";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            ProcessCmdKey(ref key,Keys.Escape);
+            FinishTestOperation();
+            AssertQA(question.Text=="Cancelar"&&current.responses.Count==1&&!history.Text.Contains("Cancelar"),"cancelamento sem histórico parcial");
+            var unavailable=new OllamaProvider("teste");
+            unavailable.TestHandler=()=>new FakeHttp((r,b)=>{throw new HttpRequestException();});
+            testProvider=unavailable;
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            FinishTestOperation();
+            AssertQA(provider==2&&last.Contains("F4")&&question.Text=="Cancelar","falha sem fallback");
+            ProcessCmdKey(ref key,Keys.F4);
+            AssertQA(page==10,"configuração após falha");
+        }finally{
+            testProvider=null;current=null;sessions.Clear();question.Clear();history.Clear();Home();
+        }
+    }
     void TestAccessibility(){
         AssertQA(provider==2&&!Selected().External,"padrão local");
         Chat();

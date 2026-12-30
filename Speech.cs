@@ -28,7 +28,7 @@ partial class VoxIA {
         if(answer.StartsWith(prefix,StringComparison.Ordinal))SpeakFragment(answer.Substring(prefix.Length));
         else if(answer!=prefix.TrimEnd())SpeakFragment(answer);
     }
-    void StopVoice(){Interrupt();try{if(speech!=null)speech.Speak("",3);}catch{status.Text="Voz indisponível.";}} 
+    void StopVoice(){Interrupt();try{if(speech!=null)speech.Speak("",3);}catch{status.Text="Voz indisponível.";}}
     void Say(string s) {
         Interrupt();last=s;
         status.Text=s;

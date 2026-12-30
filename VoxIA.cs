@@ -200,8 +200,8 @@ partial class VoxIA : Form {
     }
     void Chat(){if(!Ready())return;
         IProvider active;
-        try{active=Selected();}catch{Say("Confira as configurações do fornecedor em F5.");return;}
-        SwitchChat(); Screen(5,names[provider]+" • F2 dita • F5 lê • Ctrl Enter envia • F10 ferramentas");
+        try{active=testProvider??Selected();}catch{Say("Confira as configurações do fornecedor em F5.");return;}
+        SwitchChat(); Screen(5,(testProvider==null?names[provider]:testProvider.Label)+" • F2 dita • F5 lê • Ctrl Enter envia • F10 ferramentas");
         question.Dock=DockStyle.Top;question.Height=100;question.TabIndex=0;history.TabIndex=1;
         body.Controls.Add(question);question.BringToFront();body.Controls.Add(history);history.BringToFront();question.Focus();
         Say(active.Label+(active.External?". Online. Dados externos e possível cobrança.":". Offline. Sem envio para a nuvem.")+" F10 abre comandos, agentes e skills. "+current.enabled.Count+" instruções ativas. F2 dita. F5 lê. F3 edita o TXT. Conversa com memória. Control L limpa. Control Enter envia. Tab acessa o histórico.");
@@ -274,15 +274,14 @@ partial class VoxIA : Form {
             }catch(Exception e){Say(e.Message);return;}
         }
         IProvider active;
-        try{active=Selected();}catch{Say("Não foi possível preparar o fornecedor. Confira a configuração.");return;}
+        try{active=testProvider??Selected();}catch{Say("Não foi possível preparar o fornecedor. Confira a configuração.");return;}
         if(active.External&&!Confirm("Online. Enviar para "+active.Label+" a pergunta, instruções e "+(agent?"o documento":"o contexto recente")+"? Pode haver cobrança adicional. A assinatura do chat não garante créditos de API."))return;
         request=WithInstructions(request);
         var operation=new CancellationTokenSource(300000);
         pending=operation;var token=operation.Token;question.ReadOnly=true;
         Say("Consultando "+active.Label+". Esc cancela.");
         BeginReply();
-        string prefix="Você:\r\n"+q+"\r\n\r\n"+names[provider]+":\r\n";
-        bool configure=false;
+        string prefix="Você:\r\n"+q+"\r\n\r\n"+active.Label+":\r\n";
         if(!agent)history.AppendText(prefix);
         var stream=new Progress<string>(fragment=>{
             if(!agent && pending==operation && !token.IsCancellationRequested && !IsDisposed)StreamFragment(fragment);
@@ -298,7 +297,7 @@ partial class VoxIA : Form {
         } catch(Exception ex){
             if(!IsDisposed){
                 StopVoice();
-                configure=!token.IsCancellationRequested&&!active.External;
+                bool configure=!token.IsCancellationRequested&&!active.External;
                 string notice=token.IsCancellationRequested?"Consulta cancelada ou tempo esgotado.":ex is ProviderError?ex.Message:
                     active.External?"Falha na consulta. Verifique a conexão e o login.":"Motor local indisponível.";
                 Say(notice+(configure?" F4 abre as opções de configuração.":""));
@@ -349,9 +348,9 @@ partial class VoxIA : Form {
                     app.ClassicKey(Keys.F9);app.ClassicKey(Keys.Down);if(app.options.SelectedIndex!=1)return 6;
                     app.ClassicKey(Keys.Escape);app.ClassicKey(Keys.Escape);if(!app.confirm)return 7;
                     app.ClassicKey(Keys.N);app.ClassicKey(Keys.F4);if(app.page!=1)return 8;
-                    app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
+                    app.TestConversation();app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
                     if(app.page!=0 || app.body.Controls.Count!=1)return 3;
-                    File.WriteAllText("teste.log","VoxIA 0.5 offline. Mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
+                    File.WriteAllText("teste.log","VoxIA 0.5 offline. Conversa local simulada, falha sem migração, mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
                 }
                 return 0;
             }catch(Exception e){File.WriteAllText("teste.log",e.GetBaseException().GetType().Name+" "+(e.GetType()==typeof(Exception)?e.Message:"")+Environment.NewLine+e.GetBaseException().StackTrace);return 1;}

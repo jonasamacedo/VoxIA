@@ -1,20 +1,33 @@
-﻿# VoxIA 0.4 experimental para Windows
+﻿# VoxIA 0.5 experimental para Windows
 
-[Baixar VoxIA 0.4 para teste (ZIP)](https://raw.githubusercontent.com/jonasamacedo/VoxIA/main/VoxIA-0.4-teste-Windows.zip) · [Versão anterior 0.3](https://raw.githubusercontent.com/jonasamacedo/VoxIA/main/VoxIA-0.3-teste-Windows.zip)
+Assistente independente em português brasileiro, com editor TXT, voz SAPI e integração opcional com o DOSVOX. A interface funciona sem conta e sem internet. Para gerar respostas offline, é preciso instalar um motor e um modelo local. Esta branch é de avaliação. A inferência com os modelos reais ainda aguarda validação.
 
-Windows 64 bits com .NET Framework 4.8. Extraia o ZIP e abra VoxIA.exe. O executável não tem assinatura digital. A versão 0.4 compilou, mas o Windows bloqueou a execução no ambiente de desenvolvimento. Se houver bloqueio, mantenha as proteções ativas e informe o aviso.
+## Primeiro uso
 
-1. Pressione E para abrir o editor. F2 aciona o ditado do Windows. O áudio pode ser enviado à Microsoft. Pare pelo painel de voz ou Windows + H.
-2. F5 lê o texto e F8 interrompe a leitura.
-3. Esc volta ao início. F4 escolhe a IA. F2 dita, Ctrl Enter envia e Ctrl L limpa a memória da conexão.
-4. F3 na conversa propõe editar o TXT aberto e salvo. Confirme o envio, revise e confirme antes de substituir. Ctrl Shift Z restaura a última edição do agente na sessão.
-5. F7 e D na tela inicial oferecem integração opcional com o DOSVOX pelo menu R, X.
+1. Extraia o pacote e abra VoxIA.exe. Não desative as proteções do Windows. O executável de teste não tem assinatura digital.
+2. Pressione **E** para editar. **F5** lê o texto e **F8** interrompe a leitura. **F1** abre o menu do editor.
+3. Volte com **Esc**. **F5** no início abre a configuração. **F4** no início escolhe a IA, com Ollama local pré-selecionado. Na conversa, F4 abre as opções de configuração.
+4. Use **Ctrl+Enter** para perguntar, **Esc** para cancelar, **F6** para repetir e **Ctrl+↑** ou **Ctrl+↓** para navegar pelas respostas.
 
-Consulte [o roteiro](LEIA-PRIMEIRO.txt) e [o manual](Manual.txt). Para o primeiro teste, use apenas textos fictícios.
+O modelo inicial é Qwen3 0.6B, provisoriamente, pelo tamanho. Não há migração automática para a nuvem. O ditado F2 é um recurso separado do Windows que pode transmitir áudio à Microsoft. Verifique o aviso antes de ativá-lo.
 
 ## Compilação e testes
 
-Execute `.\build.ps1` com o compilador do .NET Framework e System.Speech instalados. Execute `.\VoxIA.exe --teste` para gerar teste.log e capturas locais. O teste usa arquivos fictícios. Ditado, síntese de voz e consultas reais exigem validação manual.
+No Windows x64, com .NET Framework 4.8 ou 4.8.1 e compilador C# do Framework, execute a partir desta pasta.
 
-SHA-256 do ZIP 0.4
-`DE30244578E3F03E3BFB2C2B616453A09FD30DB9620EE7E387E5EFEF7569B32B`
+```powershell
+.\build.cmd qa
+.\out\VoxIA.exe --ia
+```
+
+O build também está em `build.ps1` para ambientes que permitem scripts. Ambos usam `VoxIA.rsp`. Os testes são locais. Não é preciso fornecer chaves, baixar modelos ou alterar o DOSVOX.
+
+## Documentos
+
+- [Primeiro teste](LEIA-PRIMEIRO.txt) e [manual completo](Manual.txt)
+- [Instalação e configuração](docs/INSTALLATION.md)
+- [Segurança e privacidade](docs/SECURITY.md)
+- [Arquitetura](docs/ARCHITECTURE.md) e [roadmap original](docs/ROADMAP-0.5.md)
+- [Resultados e limitações](docs/QA-REPORT-0.5.md) e [alterações](CHANGELOG.md)
+
+O projeto preserva os créditos do [DOSVOX, NCE/UFRJ](https://intervox.nce.ufrj.br/dosvox/) e a referência ao [ScriptVox](https://intervox.nce.ufrj.br/scriptvox/). A interface e os recursos do VoxIA são independentes. Logo, gravações, modelos e binários de terceiros não são distribuídos no ZIP. A licença do projeto aguarda decisão do mantenedor e revisão dos componentes.
