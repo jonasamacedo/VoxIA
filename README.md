@@ -2,6 +2,10 @@
 
 Assistente independente em português brasileiro, com editor TXT, voz SAPI e integração opcional com o DOSVOX. A interface funciona sem conta e sem internet. Para gerar respostas offline, é preciso instalar um motor e um modelo local. Esta branch é de avaliação. A inferência com os modelos reais ainda aguarda validação.
 
+**[Baixar VoxIA 0.5 experimental para Windows (ZIP)](https://raw.githubusercontent.com/jonasamacedo/VoxIA/refs/heads/feature/voxia-0.5-offline-first/VoxIA-0.5-teste-Windows.zip)** · [Conferir SHA-256](VoxIA-0.5-teste-Windows.zip.sha256)
+
+Extraia todos os arquivos e abra VoxIA.exe. Você pode testar o editor e a leitura sem instalar IA. O ZIP não inclui modelos nem instaladores de motores.
+
 ## Primeiro uso
 
 1. Extraia o pacote e abra VoxIA.exe. Não desative as proteções do Windows. O executável de teste não tem assinatura digital.
