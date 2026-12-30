@@ -12,39 +12,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 
 partial class VoxIA {
-    public class Profile {
-        public string Name,Url,Model; [System.Web.Script.Serialization.ScriptIgnore] public string SessionKey;
-    }
-    static string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VoxIA");
-    static string database=Path.Combine(folder,"conexoes.json");
-    static List<Profile> profiles=new List<Profile>();
-    static bool locked;
-    static string[] names {get{return new[]{"Codex CLI • online","Claude CLI • online","Ollama local • "+DefaultModel,"API por ambiente • online","llama.cpp • local"}.Concat(profiles.Select(x=>x.Name+" / "+x.Model+(x.Url=="local"?" • local":" • online"))).ToArray();}}
-    static void LoadProfiles(){
-        if(!File.Exists(database))return;
-        try{
-            var saved=json.Deserialize<List<Profile>>(File.ReadAllText(database));
-            if(saved==null||saved.Any(x=>x==null||String.IsNullOrEmpty(x.Model)||String.IsNullOrEmpty(x.Name)||String.IsNullOrEmpty(x.Url)))throw new InvalidDataException();
-            profiles=saved;
-        }catch{locked=true;}
-    }
-    static void Commit(List<Profile> next){
-        if(locked)throw new IOException();
-        Directory.CreateDirectory(folder);
-        string temp=Path.Combine(folder,Guid.NewGuid()+".tmp");
-        File.WriteAllText(temp,json.Serialize(next.Select(x=>new {x.Name,x.Url,x.Model}).ToArray()));
-        if(File.Exists(database))File.Replace(temp,database,null);else File.Move(temp,database);
-        profiles=next;
-    }
-    static bool ValidUrl(string url){
-        Uri uri;
-        return Uri.TryCreate(url,UriKind.Absolute,out uri)&&uri.Scheme=="https"&&uri.UserInfo==""&&uri.Query==""&&uri.Fragment==""&&uri.AbsolutePath.EndsWith("/chat/completions",StringComparison.OrdinalIgnoreCase);
-    }
-    static bool ValidModel(string model){
-        return System.Text.RegularExpressions.Regex.IsMatch(model,@"\A[a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9_-]+)?(?::[a-zA-Z0-9._-]+)?\z")&&model.Length<=120;
-    }
     void Central(){
-        string codex=File.Exists(script)&&File.Exists(node)?"encontrado":"não encontrado";
+        string codex=File.Exists(codexNative)||File.Exists(script)&&File.Exists(node)?"encontrado":"não encontrado";
         string anth=File.Exists(claude)?"encontrado":"não encontrado";
         List(10,"Conexões e instalações",new[]{
             "Escolher IA para conversar",
@@ -78,7 +47,7 @@ partial class VoxIA {
                 string model=i==13?"qwen3:0.6b":"qwen3:1.7b";
                 if(Confirm("Usar internet para baixar "+model+" pelo Ollama? Aproximadamente "+(i==13?"523 MB":"1,4 GB")+"."))Local(model);
             }
-            if(i==6)Say("Codex "+codex+". Claude "+anth+". Login não verificado. "+profiles.Count+" conexões salvas.");
+            if(i==6)Say("Ollama "+(LocalPaths.Ollama()==""?"não localizado":"localizado")+". llama.cpp "+(File.Exists(LocalPaths.Server())?"localizado":"não localizado")+". Codex "+codex+". Claude "+anth+". Login não verificado. "+profiles.Count+" conexões salvas.");
         });
         if(locked)Say("Erro de leitura. Conexões salvas bloqueadas para evitar perda de dados.");
     }
@@ -97,7 +66,7 @@ partial class VoxIA {
     void FormFields(bool local,string official=null){
         Screen(12,local?"Instalar modelo local":official==null?"Nova conexão compatível com Chat Completions":"Nova conexão "+official);
         var fields=local?new[]{"Modelo do catálogo Ollama, por exemplo llama3:8b"}:
-            new[]{"Nome da conexão","URL HTTPS completa terminada em /chat/completions","Identificador do modelo","Chave da API, somente nesta sessão"};
+            new[]{"Nome da conexão",official==null?"URL HTTPS completa terminada em /chat/completions":"Endereço oficial","Identificador do modelo","Chave da API, somente nesta sessão"};
         var boxes=new TextBox[fields.Length];
         var panel=new Panel{Dock=DockStyle.Fill,AutoScroll=true};
         body.Controls.Add(panel);panel.BringToFront();
@@ -123,6 +92,7 @@ partial class VoxIA {
                 return;
             }
             if(v.Any(String.IsNullOrWhiteSpace)||(official==null&&!ValidUrl(v[1]))){Say("Preencha todos os campos e confira a URL HTTPS.");return;}
+            if(v.Take(3).Any(value=>value==v[3])){Say("Não repita a chave nos campos salvos.");return;}
             if(profiles.Any(x=>String.Equals(x.Name,v[0],StringComparison.OrdinalIgnoreCase))){Say("Use outro nome para esta conexão.");return;}
             if(!Confirm("Salvar "+v[0]+"? A chave não será salva. Ao conversar, a chave e as perguntas serão enviadas para "+new Uri(v[1]).IdnHost+". Pode haver cobrança."))return;
             try{

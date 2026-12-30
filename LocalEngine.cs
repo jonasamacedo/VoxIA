@@ -19,6 +19,9 @@ static class LocalPaths {
         }
         return "";
     }
+    internal static string Ollama(){
+        return Find("VOXIA_OLLAMA_EXE","ollama.exe",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Ollama\ollama.exe"));
+    }
     internal static string Server(){
         return Find("VOXIA_LLAMA_SERVER","llama-server.exe",Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"llama\llama-server.exe"));
     }

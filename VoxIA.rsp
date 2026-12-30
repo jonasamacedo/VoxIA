@@ -1,0 +1,3 @@
+﻿/nologo /target:winexe /codepage:65001 /out:out\VoxIA.exe
+/reference:System.Web.Extensions.dll /reference:System.Net.Http.dll /reference:System.Security.dll
+VoxIA.cs Central.cs Recursos.cs Comandos.cs Biblioteca.cs Providers.cs CLIProviders.cs LocalEngine.cs Selection.cs Dosvox.cs Speech.cs ProviderTests.cs History.cs Settings.cs

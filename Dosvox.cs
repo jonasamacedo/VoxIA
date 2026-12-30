@@ -6,7 +6,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 
 partial class VoxIA {
-    static string root=DiscoverRoot();
+    static string cachedRoot;
+    static string root {get{return cachedRoot??(cachedRoot=DiscoverRoot());}set{cachedRoot=value;}}
     static string RootFile {get{return Path.Combine(folder,"dosvox.txt");}}
     static string DiscoverRoot(){
         string configured=Env("VOXIA_DOSVOX");

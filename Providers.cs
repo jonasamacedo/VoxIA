@@ -37,7 +37,7 @@ abstract class HttpProvider : IProvider {
     protected readonly JavaScriptSerializer codec=new JavaScriptSerializer();
     public abstract string Label {get;}
     public virtual bool External {get{return true;}}
-    internal Func<HttpMessageHandler> TestHandler;
+    internal Func<HttpMessageHandler> TestHandler {get;set;}
     protected HttpProvider(string model,string endpoint,string key){
         this.model=model;this.endpoint=endpoint;this.key=key;
     }

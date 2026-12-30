@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 partial class VoxIA {
     string workspace=Path.Combine(folder,"Trabalho");
-    static readonly string codexNative=LocalPaths.Find("VOXIA_CODEX","codex.exe",Path.GetFullPath(Path.Combine(Path.GetDirectoryName(script),@"..\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe")));
+    static string codexNative {get{return LocalPaths.Find("VOXIA_CODEX","codex.exe",Path.GetFullPath(Path.Combine(Path.GetDirectoryName(script),@"..\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe")));}}
     static ProcessStartInfo CommandInfo(bool isClaude,string args,string cwd){
         string exe=isClaude?claude:codexNative;
         if(!isClaude && !File.Exists(exe) && File.Exists(script)){

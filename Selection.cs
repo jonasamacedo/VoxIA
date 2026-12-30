@@ -43,7 +43,4 @@ partial class VoxIA {
         current.position=Math.Max(0,Math.Min(current.responses.Count-1,current.position+direction));
         Say(current.responses[current.position]);
     }
-    void ConfigureLocal(){
-        Central();Say("Motor local indisponível. Confira o Ollama e o modelo instalado ou escolha llama.cpp. Use setas e Enter. Esc volta.");
-    }
 }
