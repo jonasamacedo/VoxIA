@@ -1,4 +1,4 @@
-﻿VoxIA 0.3 experimental para Windows 64 bits com .NET Framework 4.8
+﻿VoxIA 0.4 experimental para Windows 64 bits com .NET Framework 4.8
 
 Extraia todos os arquivos do ZIP para uma pasta sua. Abra VoxIA.exe.
 O aplicativo é independente. Para a abertura com o logo e as gravações originais,
@@ -13,7 +13,12 @@ Primeiro teste, sem conta e sem internet
 4. Na tela inicial, F5 abre Conexões e instalações. Esc volta.
 5. Esc na tela inicial pede confirmação para sair. S confirma e N cancela.
 
+Teste opcional com microfone e internet
+No editor, pressione F2 e confirme para abrir o ditado do Windows. Diga uma frase fictícia. Pare o microfone pelo painel ou Windows + H. Use F5 para conferir. O Windows pode enviar áudio à Microsoft.
+Na conversa, F2 também dita. Revise antes de usar Ctrl Enter. F3 propõe alterações no TXT aberto. Leia Manual.txt antes de testar com arquivos.
+
 Para conversar com IA, use F4. É preciso configurar um serviço ou modelo.
 Este pacote não traz contas, chaves nem modelos. Consulte Manual.txt.
 Use perguntas fictícias. Não envie senhas, chaves ou dados pessoais.
 Para relatar problemas, informe a tecla usada, o que apareceu e o que ouviu.
+

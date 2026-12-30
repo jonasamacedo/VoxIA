@@ -1,4 +1,4 @@
-﻿VoxIA 0.3 experimental para Windows 64 bits com .NET Framework 4.8
+﻿VoxIA 0.4 experimental para Windows 64 bits com .NET Framework 4.8
 Abra VoxIA.exe. F9 ou setas abrem opções. F1 mostra a lista. Enter seleciona.
 Esc volta e na tela inicial pede confirmação de saída por S ou N.
 F4 escolhe a IA. F5 abre Conexões e instalações. F7 abre recursos VoxIA e ajuda adicional. F8 interrompe a fala.
@@ -11,7 +11,17 @@ Nesse modo Esc fecha a janela após cancelar eventual consulta. Nenhuma macro fo
 
 E abre o editor. Ctrl O abre TXT UTF-8. Ctrl S salva como. F5 lê a seleção ou o texto.
 F4 seleciona o serviço e abre a conversa. Ctrl Enter envia. Tab acessa o histórico.
-Cada pergunta é independente. O histórico visual é compartilhado entre conectores e descartado ao sair.
+Cada conexão tem seu próprio histórico e rascunho durante a sessão. A pergunta inclui até 6 trocas anteriores, com limite total de 16 mil caracteres de contexto. Ctrl L limpa esta conversa e o rascunho. F5 lê a pergunta ou o histórico em foco. F8 interrompe a leitura.
+
+Ditado
+No editor ou na conversa, F2 foca o campo de escrita e aciona Windows + H. Na primeira vez, confirme o uso do ditado. Escolha português do Brasil no teclado do Windows, habilite o microfone e confira o painel de voz. O Windows pode exigir internet e enviar áudio à Microsoft mesmo com IA local. Pare pelo painel ou Windows + H antes de ouvir ou enviar o texto. F8 só interrompe a leitura. Ctrl Enter envia a pergunta manualmente.
+
+Agente de texto
+Abra um TXT UTF-8 no editor ou salve um novo com Ctrl S. Use um arquivo de teste de até 128 KB. Esc, F4, escolha a IA, escreva ou dite a instrução e pressione F3 em vez de Ctrl Enter. Confirme para enviar todo o texto e a instrução ao serviço, sem incluir a conversa. Revise o resultado integral com F5. Esc descarta. Tab leva ao botão de salvar. Confirme para substituir o arquivo.
+Ctrl Shift Z no editor ou conversa restaura a última edição do agente na sessão com o mesmo arquivo aberto e sem mudanças posteriores. Cada substituição mantém um .bak ao lado do arquivo, inclusive ao desfazer. As cópias contêm o texto original e ficam no disco até serem removidas.
+
+Integração opcional
+Extraia em uma pasta definitiva sem espaços nem vírgulas. Na tela inicial use F7, D e escolha o Dosvox.ini ativo. Confirme para adicionar R, X no menu de rede. Reabra o DOSVOX. O VoxIA guarda uma cópia .bak na mesma pasta e recusa conflito na tecla X. Não escolha arquivos de iniOriginal.
 O editor permanece aberto em memória ao voltar ao menu. Salve antes de fechar.
 
 Conexões e instalações com F5
@@ -26,7 +36,8 @@ Codex via npm e Claude via instalação local precisam de login prévio nos resp
 Codex é chamado em modo somente leitura e Claude com ferramentas desativadas. Agentes podem usar configurações locais e acessar dados. Não inclua segredos. Podem ocorrer cobranças. Esc tenta cancelar localmente e não desfaz um envio.
 Ollama usa a porta local 11434. Defina VOXIA_OLLAMA com o nome do modelo local já instalado.
 Para outra API compatível com Chat Completions, defina VOXIA_URL com o endereço HTTPS completo de chat/completions, VOXIA_MODEL com o modelo e VOXIA_KEY com a chave do serviço. Use apenas um endereço confiável e variáveis de sessão. Reinicie o aplicativo após configurar.
-Validação local sem consultas reais. O ambiente de teste reconheceu Maria mas não conseguiu sintetizar áudio. Confira a fala no Windows antes de depender dela.
-Código em VoxIA.cs e Central.cs. Compilação em build.ps1. VoxIA.exe --teste executa verificações locais e gera menu.png e teste.log na pasta atual.
+Versão compilada, ainda sem teste de execução nesta máquina. Confira a fala no Windows antes de depender dela.
+Código em VoxIA.cs, Central.cs e Recursos.cs. Compilação em build.ps1. VoxIA.exe --teste executa verificações locais e gera menu.png e teste.log na pasta atual.
+
 
 
