@@ -5,7 +5,7 @@ No início, F4 abre a lista e seleciona Ollama local com Qwen3 0.6B por padrão.
 F5 no início oferece busca de modelos, instalação autorizada de Qwen3 e seleção de GGUF. Para o Ollama, inicie o servidor local com OLLAMA_NO_CLOUD=1. A instalação de modelos requer internet, a consulta local depois da instalação não. O llama.cpp precisa do servidor x64 e do modelo com hashes verificados. Veja INSTALLATION.md. Não há modelos no ZIP.
 
 Serviços online opcionais
-F5 oferece OpenAI Responses, Anthropic Messages e API compatível com Chat Completions. Escolha um nome, mantenha o endereço oficial quando preenchido, digite um identificador de modelo permitido na conta e a chave da API no campo protegido. O perfil é salvo sem chave. Ao reabrir, forneça a chave novamente. A consulta online exige confirmação de envio e pode ter custo extra mesmo com assinatura de chat. O modelo das ferramentas CLI é definido pela configuração do próprio programa.
+F5 oferece OpenAI Responses, Anthropic Messages e API compatível com Chat Completions. Escolha um nome, mantenha o endereço oficial quando preenchido, digite um identificador de modelo permitido na conta e a chave da API no campo protegido. O perfil é salvo sem chave. Ao reabrir, forneça a chave novamente. A primeira pergunta online de cada conexão pede autorização falada na própria conversa. S envia e autoriza as próximas perguntas nessa conexão até fechar o VoxIA. N ou Esc cancela sem perder o texto. F6 repete o aviso. Pode haver cobrança adicional mesmo com assinatura de chat. Documentos e comandos diretos têm confirmação separada. O modelo das ferramentas CLI é definido pela configuração do próprio programa.
 
 Ferramentas na conversa, F10
 

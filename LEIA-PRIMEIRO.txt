@@ -9,6 +9,7 @@ O programa passou nos testes simulados. A validação com modelos reais ainda es
 3. Sem modelo instalado, use F5 no início para configurar o serviço. Leia INSTALLATION.md antes de baixar arquivos. Se a consulta local falhar, F4 na conversa abre a configuração.
 4. Com o modelo instalado e o servidor em execução, envie uma pergunta fictícia com Ctrl Enter. Esc cancela. F6 repete. Ctrl e as setas para cima e para baixo percorrem respostas.
 5. F2 abre o ditado opcional do Windows. Ele pode enviar áudio à Microsoft. Diga “parar de ouvir” antes de usar F5. Windows + Alt + H acessa o painel.
-6. Antes de usar serviços pagos, agentes ou comandos diretos, leia Manual.txt e SECURITY.md. Nunca digite senhas ou chaves na pergunta.
+6. Para conversar, selecione Codex ou Claude com F4 e escreva a pergunta sem barra. Use Ctrl Enter. Na primeira pergunta online, tecle S para autorizar essa conexão até fechar o VoxIA. N ou Esc cancela sem perder a pergunta.
+7. Antes de usar serviços pagos, agentes ou comandos diretos, leia Manual.txt e SECURITY.md. Nunca digite senhas ou chaves na pergunta.
 
 Para relatar um erro, anote a tecla, o que esperava ouvir e o ocorrido. Não compartilhe dados pessoais, documentos nem chaves.

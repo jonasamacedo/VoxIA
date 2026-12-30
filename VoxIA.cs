@@ -195,7 +195,7 @@ partial class VoxIA : Form {
     void HelpPage(){
         Screen(4,"Ajuda");
         var help=Box("Ajuda");help.ReadOnly=true;
-        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA.\r\nNa conversa, F10 abre comandos, agentes e skills. Use /codex ou /claude com argumentos e Control Enter. Tab muda de campo. Ctrl Enter envia a pergunta. Control e setas para cima ou baixo percorrem respostas. F4 na conversa abre a configuração. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, F1 e F9 abrem o menu. "+DictationHelp+" Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
+        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA.\r\nNa primeira pergunta online, S autoriza a conexão até fechar o VoxIA. N ou Esc cancela. F10 abre comandos, agentes e skills. Use /codex ou /claude com argumentos e Control Enter. Tab muda de campo. Ctrl Enter envia a pergunta. Control e setas para cima ou baixo percorrem respostas. F4 na conversa abre a configuração. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, F1 e F9 abrem o menu. "+DictationHelp+" Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
         body.Controls.Add(help);help.BringToFront();help.Focus();Say(help.Text);
     }
     void Chat(){if(!Ready())return;
@@ -223,7 +223,45 @@ partial class VoxIA : Form {
             dirty=false;Say(save?"Texto salvo":"Texto aberto");
         } catch(Exception ex){Say("Erro no arquivo. "+ex.Message);}
     }
+    TaskCompletionSource<bool> answer;
+    TextBox noticeBox;
+    Task<bool> AskInsideChat(string message){
+        var choice=new TaskCompletionSource<bool>();
+        answer=choice;
+        question.ReadOnly=true;
+        noticeBox=Box("Confirmação. S para sim, N para não.");
+        noticeBox.ReadOnly=true;
+        noticeBox.Dock=DockStyle.Top;
+        noticeBox.Height=Math.Min(body.Height/2,190);
+        noticeBox.BackColor=Color.FromArgb(52,0,85);
+        noticeBox.ForeColor=Color.White;
+        noticeBox.Text=message+"\r\nS para sim. N ou Esc para cancelar. F6 repete.";
+        body.Controls.Add(noticeBox);
+        noticeBox.BringToFront();
+        history.BringToFront();
+        noticeBox.Focus();noticeBox.Select(0,0);
+        Say(noticeBox.Text);
+        return choice.Task;
+    }
+    void AnswerInsideChat(bool yes){
+        var choice=answer;
+        answer=null;
+        noticeBox.Dispose();
+        noticeBox=null;
+        question.ReadOnly=false;
+        question.Focus();
+        StopVoice();
+        if(!yes)Say("Envio cancelado. O texto foi mantido.");
+        choice.SetResult(yes);
+    }
     protected override bool ProcessCmdKey(ref Message msg,Keys k){
+        if(answer!=null){
+            if(k==Keys.S || k==Keys.N || k==Keys.Escape)AnswerInsideChat(k==Keys.S);
+            else if(k==Keys.F6)Say(noticeBox.Text);
+            else if(k==Keys.F8)StopVoice();
+            else if(k==(Keys.Alt|Keys.F4))return base.ProcessCmdKey(ref msg,k);
+            return true;
+        }
         if(page==0 && ClassicKey(k))return true;
         if(pending==null && (page==2 || page==5)){
             if(page==2 && (k==Keys.F1 || k==Keys.F9)){EditorMenu();return true;}
@@ -251,13 +289,15 @@ partial class VoxIA : Form {
         return true;
     }
     async void SendQuestion(bool agent=false){
-        if(pending!=null)return;
+        if(pending!=null||answer!=null)return;
         string q=question.Text.Trim();if(q==""){Say("Digite uma pergunta");return;}
         if(q.StartsWith("//"))q=q.Substring(1);
         else if(q.StartsWith("/")){
             if(agent)Say("Use Control Enter para comandos.");else Dispatch(q);
             return;
         }
+        IProvider active;
+        try{active=testProvider??Selected();}catch{Say("Não foi possível preparar o fornecedor. Confira a configuração.");return;}
         string path=file;
         byte[] before=null;
         string request=current.Prompt(q);
@@ -269,13 +309,15 @@ partial class VoxIA : Form {
                 if(source.Replace("\r\n","\n")!=editor.Text.Replace("\r\n","\n")){
                     Say("O texto no disco mudou. Abra novamente.");return;
                 }
-                if(!Confirm("Enviar a instrução e todo o texto de "+path+" para "+names[provider]+"? Você revisará a proposta antes de salvar."))return;
+                if(!await AskInsideChat("Enviar a instrução e todo o texto de "+path+" para "+active.Label+"? "+
+                    (active.External?"Envio pela internet com possível cobrança. ":"")+"Você revisará a proposta antes de salvar."))return;
                 request="Edite o texto conforme o pedido. Responda somente com o texto integral revisado, sem cercas Markdown. Pedido: "+q+"\nTexto original:\n"+source;
             }catch(Exception e){Say(e.Message);return;}
         }
-        IProvider active;
-        try{active=testProvider??Selected();}catch{Say("Não foi possível preparar o fornecedor. Confira a configuração.");return;}
-        if(active.External&&!Confirm("Online. Enviar para "+active.Label+" a pergunta, instruções e "+(agent?"o documento":"o contexto recente")+"? Pode haver cobrança adicional. A assinatura do chat não garante créditos de API."))return;
+        if(!agent && active.External && !current.onlineAllowed){
+            if(!await AskInsideChat("Autorizar "+active.Label+" até fechar o VoxIA? Perguntas, instruções e contexto recente serão enviados pela internet. Pode haver cobrança."))return;
+            current.onlineAllowed=true;
+        }
         request=WithInstructions(request);
         var operation=new CancellationTokenSource(300000);
         pending=operation;var token=operation.Token;question.ReadOnly=true;
@@ -348,9 +390,9 @@ partial class VoxIA : Form {
                     app.ClassicKey(Keys.F9);app.ClassicKey(Keys.Down);if(app.options.SelectedIndex!=1)return 6;
                     app.ClassicKey(Keys.Escape);app.ClassicKey(Keys.Escape);if(!app.confirm)return 7;
                     app.ClassicKey(Keys.N);app.ClassicKey(Keys.F4);if(app.page!=1)return 8;
-                    app.TestConversation();app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
+                    app.TestOnlineConsent();app.TestConversation();app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
                     if(app.page!=0 || app.body.Controls.Count!=1)return 3;
-                    File.WriteAllText("teste.log","VoxIA 0.5 offline. Conversa local simulada, falha sem migração, mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
+                    File.WriteAllText("teste.log","VoxIA 0.5 offline. Permissão por conexão, recusa, segundo envio e comando separado OK. Conversa local simulada, falha sem migração, mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
                 }
                 return 0;
             }catch(Exception e){File.WriteAllText("teste.log",e.GetBaseException().GetType().Name+" "+(e.GetType()==typeof(Exception)?e.Message:"")+Environment.NewLine+e.GetBaseException().StackTrace);return 1;}

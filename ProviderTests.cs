@@ -99,10 +99,54 @@ partial class VoxIA {
     IProvider testProvider;
     void FinishTestOperation(){
         var watch=Stopwatch.StartNew();
-        while(pending!=null&&watch.ElapsedMilliseconds<5000){
+        while((pending!=null||question.ReadOnly)&&watch.ElapsedMilliseconds<5000){
             Application.DoEvents();Thread.Sleep(5);
         }
-        AssertQA(pending==null&&!question.ReadOnly&&question.CanFocus,"término e foco");
+        AssertQA(pending==null,"término");AssertQA(!question.ReadOnly,"campo editável, aguardando "+(answer!=null));AssertQA(question.CanFocus,"foco "+page);
+    }
+    void TestOnlineConsent(){
+        int previous=provider;
+        int sent=0;
+        var remote=new OpenAIProvider("simulado","ficticia");
+        remote.TestHandler=()=>new FakeHttp((req,body)=>{
+            Interlocked.Increment(ref sent);
+            return Reply("data: {\"type\":\"response.output_text.delta\",\"delta\":\"Olá\"}\n"+
+                "data: {\"type\":\"response.completed\"}\n");
+        });
+        var key=new Message();
+        try{
+            provider=0;testProvider=remote;Chat();
+            question.Text="Primeira";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            AssertQA(answer!=null&&sent==0&&question.ReadOnly,"aguarda permissão");
+            using(var snap=new System.Drawing.Bitmap(Width,Height)){
+                DrawToBitmap(snap,new System.Drawing.Rectangle(0,0,Width,Height));snap.Save("permissao.png");
+            }
+            var no=Message.Create(noticeBox.Handle,0x100,(IntPtr)Keys.N,IntPtr.Zero);
+            AssertQA(noticeBox.PreProcessMessage(ref no),"tecla N no aviso");
+            AssertQA(sent==0&&question.Text=="Primeira"&&!question.ReadOnly,"recusa preserva rascunho");
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            var yes=Message.Create(noticeBox.Handle,0x100,(IntPtr)Keys.S,IntPtr.Zero);
+            AssertQA(noticeBox.PreProcessMessage(ref yes),"tecla S no aviso");
+            Application.DoEvents();FinishTestOperation();
+            AssertQA(sent==1&&current.onlineAllowed,"primeiro envio autorizado");
+            question.Text="Segunda";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            FinishTestOperation();
+            AssertQA(sent==2&&answer==null,"sem confirmação repetida");
+            question.Text="/codex --version";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            AssertQA(answer!=null,"comando exige autorização própria");
+            ProcessCmdKey(ref key,Keys.Escape);question.Clear();
+            provider=1;Chat();question.Text="Outra conexão";
+            ProcessCmdKey(ref key,Keys.Control|Keys.Enter);
+            AssertQA(answer!=null&&sent==2,"autorização isolada");
+            ProcessCmdKey(ref key,Keys.Escape);
+            provider=0;Chat();
+            AssertQA(current.onlineAllowed,"retorno à conexão");
+        }finally{
+            provider=previous;testProvider=null;current=null;sessions.Clear();question.Clear();history.Clear();Home();
+        }
     }
     void TestConversation(){
         var key=new Message();

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 partial class VoxIA {
     class Conversation {
         public List<Instruction> enabled=new List<Instruction>();
+        public bool onlineAllowed;
         public string transcript="", draft="";
         public List<string> responses=new List<string>();
         public int position;

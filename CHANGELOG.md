@@ -1,5 +1,9 @@
 ﻿# Alterações
 
+## 0.5 experimental • revisão de conversa
+
+- Perguntas online pedem autorização uma vez por conexão, com S ou N na própria conversa. Documentos e comandos diretos continuam exigindo confirmação separada.
+
 ## 0.5 experimental • branch offline-first
 
 - Preserva editor, biblioteca de instruções, ditado, comandos com confirmação e atalhos da revisão 2.

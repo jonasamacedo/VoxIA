@@ -14,18 +14,22 @@ O inventário da máquina e os registros completos ficam restritos ao ambiente l
 - A execução direta de build.ps1 foi recusada pela política de scripts. O build.cmd usa a mesma lista de fontes VoxIA.rsp. Não houve alteração de proteções.
 - Uma execução intermediária retornou 1 com TypeInitializationException após separar configurações. A causa foi dependência da ordem de inicialização estática do caminho DOSVOX. A resolução passou a ocorrer sob demanda. A suíte foi recompilada e repetida.
 
+## Revisão de conversa
+
+Autorização falada dentro da tela por conexão. Os testes com fornecedor simulado verificam as teclas S e N no controle, Esc, preservação do rascunho, ausência de segundo aviso, troca e retorno entre conexões e autorização separada dos comandos. Não foram enviadas perguntas a serviços reais. A captura gerada em out/permissao.png mostra o aviso simulado.
+
 ## Evidências
 
 | Ensaio | Resultado observado |
 |---|---|
-| build.cmd qa | Saída 0 no build final. Executável SHA-256 F98F4EA72E596A55159400A46227C6941793B999B46754C7B32E423ECA40F38D |
+| build.cmd qa | Saída 0 no build final. Executável SHA-256 15B8F4A9D58064F1F1C66E2AEC0496AB50A653F0BD961FB9863427CDE7D6476D |
 | VoxIA.exe --teste | Saída 0. Editor, seleção, leitura solicitada, F9, setas, Esc, confirmação, F4, biblioteca, memória, perfis, cópias, conflito e restauração |
 | Conversa simulada pela interface | Ctrl Enter, texto em português, F6, F8, navegação, cancelamento sem histórico parcial, sugestão F4 após falha local e nenhuma troca de fornecedor |
 | Transporte com handlers simulados | NDJSON, SSE, Chat Completions, Responses e Messages. Filtro de raciocínio inclusive marcador dividido, fim truncado, 401, HTTP recusado, modelo remoto, modelo ausente e servidor indisponível |
 | Credencial fictícia | Chave ausente do JSON após salvar e recarregar. Nenhum token real foi usado |
 | INI fictício | Cadastro R, X, conflito, preservação da entrada K, remoção, restauração byte a byte e backup |
 | tests/Loopback.cs | Filho x64 simulado, caminho com espaço e acento, porta já ocupada preservada, health e POST com chave efêmera em 127.0.0.1, SSE, encerramento ao concluir e cancelar, recusa de GGUF modificado |
-| Desempenho de cancelamento | 5 ms no mock e 18 ms no processo simulado na rodada final de build.cmd qa. Medidas pontuais. Não são latências de modelo |
+| Desempenho de cancelamento | 6 ms no mock e 10 ms no processo simulado na rodada final de build.cmd qa. Medidas pontuais. Não são latências de modelo |
 | --ia | Processo respondeu com a janela de seleção de IA e fechou normalmente. Não foi iniciado pelo DOSVOX real |
 | build.cmd benchmark | Código 2. HttpRequestException para os dois modelos. Nenhum resultado real de inferência disponível |
 

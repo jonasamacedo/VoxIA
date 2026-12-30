@@ -62,7 +62,7 @@ partial class VoxIA {
         if(args.StartsWith(name+" ",StringComparison.OrdinalIgnoreCase))args=args.Substring(name.Length).Trim();
         if(args==""||args==name)args="--help";
         if(args.IndexOfAny(new[]{'\n','\r','\0'})>=0){Say("Use uma única linha.");return;}
-        if(!Confirm("Modo avançado. Serviço externo com possível cobrança. Executar "+name+" "+args+" na pasta "+workspace+"? O comando usa suas permissões, pode enviar dados, alterar arquivos e gerar custos. Sem backup automático."))return;
+        if(!await AskInsideChat("Modo avançado. Serviço externo com possível cobrança. Executar "+name+" "+args+" na pasta "+workspace+"? O comando usa suas permissões, pode enviar dados, alterar arquivos e gerar custos. Sem backup automático."))return;
         pending=new CancellationTokenSource(300000);var token=pending.Token;
         question.ReadOnly=true;Say("Executando. Esc cancela.");
         try{
