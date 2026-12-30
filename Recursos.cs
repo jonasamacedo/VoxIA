@@ -9,17 +9,53 @@ using System.Collections.Generic;
 partial class VoxIA {
     [DllImport("user32.dll")]
     static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    const string DictationHelp="Windows mais H inicia o ditado. Para parar, diga parar de ouvir. Windows mais Alt mais H acessa o painel do ditado pelo teclado. F5 lê o texto no Vox IA.";
+    void ReadEditor(){
+        Say(editor.TextLength==0?"Editor vazio. F2 abre o ditado.":editor.SelectionLength>0?editor.SelectedText:editor.Text);
+    }
+    void EditorMenu(){
+        using(var dialog=new Form{Text="Menu do editor",Font=Font,Width=600,Height=400,StartPosition=FormStartPosition.CenterParent}){
+            var list=new ListBox{Dock=DockStyle.Fill,AccessibleName="Ações do editor"};
+            list.Items.AddRange(new[]{"F5 • Ler seleção ou texto inteiro","F2 • Abrir ditado do Windows","Como parar o ditado","Ctrl O • Abrir texto","Ctrl S • Salvar texto","F8 • Interromper leitura","Ajuda geral"});
+            list.SelectedIndex=0;
+            list.SelectedIndexChanged+=(s,e)=>Say(list.Text);
+            list.DoubleClick+=(s,e)=>dialog.DialogResult=DialogResult.OK;
+            list.KeyDown+=(s,e)=>{
+                if(e.KeyCode==Keys.F8){StopVoice();return;}
+                if(e.KeyCode==Keys.Escape){dialog.Close();return;}
+                if(e.KeyCode==Keys.F5)list.SelectedIndex=0;
+                if(e.KeyCode==Keys.F2)list.SelectedIndex=1;
+                if(e.KeyCode==Keys.Enter||e.KeyCode==Keys.F5||e.KeyCode==Keys.F2){
+                    e.SuppressKeyPress=true;dialog.DialogResult=DialogResult.OK;
+                }
+            };
+            dialog.Controls.Add(list);
+            dialog.Shown+=(s,e)=>Say("Menu do editor. Setas e Enter. Esc volta. "+list.Text);
+            if(dialog.ShowDialog(this)!=DialogResult.OK){Say("Editor.");return;}
+            editor.Focus();
+            switch(list.SelectedIndex){
+                case 0: ReadEditor();break;
+                case 1: Dictate();break;
+                case 2: Say(DictationHelp);break;
+                case 3: Document(false);break;
+                case 4: Document(true);break;
+                case 5: StopVoice();break;
+                case 6: HelpPage();break;
+            }
+        }
+    }
     bool dictationAccepted;
     void Dictate(){
         var field=page==2?editor:question;
         if(!dictationAccepted){
-            if(!Confirm("Abrir o ditado do Windows? O áudio pode ser enviado à Microsoft. Use F2 ou Windows H para alternar o microfone. Revise o texto antes de enviar."))return;
+            if(!Confirm("Abrir o ditado do Windows? O áudio pode ser enviado à Microsoft. "+DictationHelp))return;
             dictationAccepted=true;
         }
         field.Focus();
         StopVoice();
         if(!field.Focused || ActiveForm!=this)return;
-        status.Text="Ditado do Windows • Confira o microfone no painel do Windows • Win + H";
+        last=DictationHelp;
+        status.Text="Diga “parar de ouvir” • Win + Alt + H acessa o painel • F5 lê";
         keybd_event(0x5B,0,1,UIntPtr.Zero);
         keybd_event(0x48,0,0,UIntPtr.Zero);
         keybd_event(0x48,0,2,UIntPtr.Zero);
@@ -27,7 +63,10 @@ partial class VoxIA {
     }
 
     class Conversation {
+        public List<Instruction> enabled=new List<Instruction>();
         public string transcript="", draft="";
+        public List<string> responses=new List<string>();
+        public int position;
         public Queue<string> turns=new Queue<string>();
         public string Prompt(string q){
             return turns.Count==0?q:"Histórico anterior:\n"+String.Concat(turns)+"\nPergunta atual:\n"+q;
@@ -42,7 +81,7 @@ partial class VoxIA {
     Conversation current;
     void SwitchChat(){
         if(current!=null)current.draft=question.Text;
-        object key=provider<4?(object)provider:profiles[provider-4];
+        object key=provider==4?(object)("gguf:"+gguf):provider<SavedStart?(object)provider:profiles[provider-SavedStart];
         if(!sessions.TryGetValue(key,out current))sessions[key]=current=new Conversation();
         question.Text=current.draft;
         history.Text=current.transcript;
@@ -110,7 +149,7 @@ partial class VoxIA {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
     static extern bool WritePrivateProfileString(string section,string key,string value,string path);
     static string RegisterMenu(string ini,string exe){
-        if(exe.IndexOfAny(new[]{' ',','})>=0)throw new IOException("Coloque o VoxIA em uma pasta sem espaços nem vírgulas.");
+        CheckIni(ini);exe=MenuPath(exe);
         string slot=null; bool found=false;
         var value=new StringBuilder(2048);
         for(int i=1;i<=20;i++){
@@ -123,8 +162,7 @@ partial class VoxIA {
         }
         if(!found)throw new IOException("Menu PROGREDE não encontrado. Confira o arquivo.");
         if(slot==null)throw new IOException("Sem posição livre entre Rede16 e Rede19.");
-        string backup=ini+"."+Guid.NewGuid()+".bak";
-        File.Copy(ini,backup);
+        string backup=BackupIni(ini);
         if(!WritePrivateProfileString("PROGREDE",slot,"x,"+exe+",-voxia, VoxIA",ini))
             throw new IOException("Erro ao gravar o menu.");
         return backup;
@@ -165,13 +203,29 @@ partial class VoxIA {
         string copy=RegisterMenu(ini,@"C:\Teste\VoxIA.exe");
         if(!File.ReadAllText(ini).Contains("Rede16=x,") || !File.ReadAllText(ini).Contains("Rede20=K,"))throw new Exception("Menu");
         try{RegisterMenu(ini,@"C:\Teste\VoxIA.exe");throw new Exception("Duplicado");}catch(IOException){}
-        foreach(string f in new[]{ini,copy,restored,backupPath,path})File.Delete(f);
+        string removed=RemoveMenu(ini,@"C:\Teste\VoxIA.exe");
+        if(File.ReadAllText(ini).Contains("Rede16="))throw new Exception("Remoção");
+        string rollback=RestoreIni(ini,removed);
+        if(!File.ReadAllBytes(ini).SequenceEqual(File.ReadAllBytes(removed)))throw new Exception("Restauração");
+        string finalCopy=RestoreIni(ini,copy);
+        if(!File.ReadAllBytes(ini).SequenceEqual(File.ReadAllBytes(copy)))throw new Exception("INI original");
+        foreach(string f in new[]{ini,copy,removed,rollback,finalCopy,restored,backupPath,path})File.Delete(f);
         Directory.Delete(dir);
         undoPath=null;editor.Clear();dirty=false;
         Choose(2);
+        if(!Text.Contains("F5"))throw new Exception("Atalho de leitura ausente");
+        editor.Text="Texto de teste";editor.Select(0,5);
+        var key=new Message();
+        ProcessCmdKey(ref key,Keys.F5);
+        if(last!="Texto")throw new Exception("Leitura da seleção");
+        editor.Select(0,0);ProcessCmdKey(ref key,Keys.F5);
+        if(last!=editor.Text)throw new Exception("Leitura integral");
+        editor.Clear();dirty=false;
         using(var snap=new System.Drawing.Bitmap(Width,Height)){
-            DrawToBitmap(snap,new System.Drawing.Rectangle(0,0,Width,Height));snap.Save("editor04.png");
+            DrawToBitmap(snap,new System.Drawing.Rectangle(0,0,Width,Height));snap.Save("editor05.png");
         }
     }
 }
+
+
 

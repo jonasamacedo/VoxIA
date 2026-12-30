@@ -15,8 +15,8 @@ using System.Collections.Generic;
 partial class VoxIA : Form {
     static string Env(string key) { return Environment.GetEnvironmentVariable(key) ?? ""; }
     static string script = Path.Combine(Env("APPDATA"),@"npm\node_modules\@openai\codex\bin\codex.js");
-    static string node = Path.Combine(Env("ProgramW6432").Length>0?Env("ProgramW6432"):Env("ProgramFiles"),@"nodejs\node.exe");
-    static string claude = Path.Combine(Env("USERPROFILE"),@".local\bin\claude.exe");
+    static string node = LocalPaths.Find("VOXIA_NODE","node.exe",Path.Combine(Env("ProgramFiles"),@"nodejs\node.exe"));
+    static string claude = LocalPaths.Find("VOXIA_CLAUDE","claude.exe",Path.Combine(Env("USERPROFILE"),@".local\bin\claude.exe"));
     static JavaScriptSerializer json = new JavaScriptSerializer();
     static string[] menu = {"C  Conversar","I  Escolher inteligência artificial","E  Editor de texto","V  Voz e velocidade","A  Ajuda","S  Sair","D  Adicionar ao menu do DOSVOX"};
     dynamic speech;
@@ -39,7 +39,7 @@ partial class VoxIA : Form {
         try {if(voice && s.Trim().Length>0)speech.Speak(s, 19);} catch {status.Text="Falha ao falar. Confira a voz no Windows.";}
     }
     public VoxIA() {
-        Text="VoxIA 0.4";WindowState=FormWindowState.Maximized; Font=new Font("Segoe UI",14);Size=new Size(850,610);MinimumSize=new Size(550,440);
+        Text="VoxIA 0.5";WindowState=FormWindowState.Maximized; Font=new Font("Segoe UI",14);Size=new Size(850,610);MinimumSize=new Size(550,440);
         Padding=new Padding(0);Controls.Add(body);Controls.Add(status);
         history.ReadOnly=true;
         editor.TextChanged+=(s,e)=>dirty=true;
@@ -47,7 +47,7 @@ partial class VoxIA : Form {
             speech=Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpVoice"));
             dynamic voices=speech.GetVoices("Language=416","");
             if(voices.Count>0)speech.Voice=voices.Item(0);        } catch {speech=null;}
-        if(!File.Exists(script))provider=File.Exists(claude)?1:2;
+        provider=2;
         Shown+=(s,e)=>{if(Environment.GetCommandLineArgs().Contains("--ia"))Choose(1);else Home();};
         FormClosing+=(s,e)=>{if(!Discard())e.Cancel=true;else if(pending!=null)pending.Cancel();};
         FormClosed+=(s,e)=>{StopVoice();};
@@ -56,7 +56,7 @@ partial class VoxIA : Form {
     void Screen(int id,string title) {
         StopVoice();if(banner!=null&&banner.Image!=null){banner.Image.Dispose();banner.Image=null;}
         body.BackColor=Color.Black;body.ForeColor=Color.White;body.Font=Font;status.Visible=true;page=id;body.Controls.Clear(); Text="VoxIA • "+title;
-        body.Controls.Add(new Label{Text=title,Dock=DockStyle.Top,Height=48});
+        body.Controls.Add(new Label{Text=title,Dock=DockStyle.Top,Height=id==2||id==5?76:48});
     }
     void List(int id,string title,string[] items,int selected,Action<int> choose) {
         Screen(id,title);
@@ -71,7 +71,7 @@ partial class VoxIA : Form {
         body.Controls.Add(list);list.BringToFront();list.Focus();Say(title+". Use as setas e Enter. "+list.Text);
     }
 
-    const string root=@"C:\Winvox";
+
     const string letters="TELIJADSURMPVC";
     static string[] titles={"Testar o teclado","Editar texto","Ler texto","Imprimir","Jogos","Arquivos","Discos e mídias","Subdiretórios","Utilitários falados","Rede e internet","Multimídia","Executar programa","Outra janela","Configuração"};
     static string Greeting(int h){return h<5||h>=18?"DV_BOANOI":h<12?"DV_BOMDIA":"DV_BOATAR";}
@@ -110,7 +110,7 @@ partial class VoxIA : Form {
         try{using(var img=Image.FromFile(Path.Combine(root,"dosvox_logo.jpg")))banner.Image=new Bitmap(img);}catch{}
         grid.Controls.Add(banner,0,0);
         Func<string,Color,Label> line=(text,color)=>new Label{Text=text,ForeColor=color,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Margin=Padding.Empty};
-        grid.Controls.Add(line("Sistema DOSVOX - Versão 6.3",Color.Lime),0,1);
+        grid.Controls.Add(line("Versão teste VoxIA 0.5",Color.Lime),0,1);
         grid.Controls.Add(line("Instituto Tércio Pacitti - NCE/UFRJ",Color.White),0,2);
         var hello=line(greeting,Color.White);hello.Dock=DockStyle.Right;hello.AutoSize=true;hello.BackColor=Color.DarkBlue;grid.Controls.Add(hello,0,3);
         var info=new TableLayoutPanel{Dock=DockStyle.Fill,BackColor=Color.FromArgb(78,78,78),ColumnCount=2,RowCount=10,Margin=Padding.Empty};
@@ -123,7 +123,7 @@ partial class VoxIA : Form {
             a.TextAlign=b.TextAlign=ContentAlignment.MiddleLeft;info.Controls.Add(a,0,i);info.Controls.Add(b,1,i);
         }
         grid.Controls.Add(info,0,4);
-        prompt=line("DOSVOX - O que você deseja ? ",Color.White);prompt.BackColor=Color.DarkBlue;prompt.TextAlign=ContentAlignment.MiddleLeft;prompt.AccessibleRole=AccessibleRole.Alert;
+        prompt=line("VoxIA - O que você deseja?",Color.White);prompt.BackColor=Color.DarkBlue;prompt.TextAlign=ContentAlignment.MiddleLeft;prompt.AccessibleRole=AccessibleRole.Alert;
         grid.Controls.Add(prompt,0,5);
         grid.Controls.Add(line("F1 Ajuda   F9 Opções   F4 Conversar   F5 Conexões e instalações   F7 VoxIA",Color.White),0,6);
         grid.Resize+=(o,e)=>{
@@ -132,8 +132,7 @@ partial class VoxIA : Form {
             if(prev!=body.Font)prev.Dispose();
         };
         body.Controls.Add(grid);
-        if(first)Recorded("Sistema DOSVOX. Versão 6.3. Instituto Tércio Pacitti. "+greeting+" "+prompt.Text,"DV_SISTOP","DV_VERSAO","_seis","_tres","DV_NCE",id,"DV_DOSVOX","DV_OQUE");
-        else Recorded(prompt.Text,"DV_DOSVOX","DV_OQUE");
+        Say(first?greeting+" Versão teste Vox IA, zero ponto cinco. O que você deseja?":prompt.Text);
         first=false;
     }
     void Options(bool help){
@@ -190,8 +189,8 @@ partial class VoxIA : Form {
     }
     void Choose(int i){
             if(i==0)Chat();
-            if(i==1)List(1,"Escolha a IA",names.Concat(new[]{"Conexões e instalações"}).ToArray(),provider,n=>{if(n==names.Length)Central();else{provider=n;Chat();}});
-            if(i==2){Screen(2,"Editor • F2 dita • Ctrl O abre • Ctrl S salva");body.Controls.Add(editor);editor.BringToFront();editor.Focus();Say("Editor. F2 dita. Control O abre. Control S salva. F5 lê.");}
+            if(i==1)List(1,"Escolha a IA",names.Concat(new[]{"Conexões e instalações"}).ToArray(),provider,n=>{if(n==names.Length)Central();else if(n==4)ChooseGGUF();else{provider=n;Chat();}});
+            if(i==2){Screen(2,"Editor • F2 dita • F5 lê • F8 para a leitura • F1 menu");body.Controls.Add(editor);editor.BringToFront();editor.Focus();Say("Editor. F2 abre o ditado. F5 lê. F8 interrompe a leitura. F1 abre o menu.");}
             if(i==3)List(3,"Voz",new[]{"Alternar fala automática","Mais rápido","Mais devagar","Velocidade normal"},0,n=>{
                 if(n==0){voice=!voice;if(!voice)StopVoice();}
                 rate=n==0?rate:n==3?0:Math.Max(-10,Math.Min(10,rate+(n==1?1:-1)));
@@ -204,14 +203,15 @@ partial class VoxIA : Form {
     void HelpPage(){
         Screen(4,"Ajuda");
         var help=Box("Ajuda");help.ReadOnly=true;
-        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA.\r\nTab muda de campo. Ctrl Enter envia a pergunta. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
+        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA.\r\nNa conversa, F10 abre comandos, agentes e skills. Use /codex ou /claude com argumentos e Control Enter. Tab muda de campo. Ctrl Enter envia a pergunta. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, F1 e F9 abrem o menu. "+DictationHelp+" Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
         body.Controls.Add(help);help.BringToFront();help.Focus();Say(help.Text);
     }
     void Chat(){if(!Ready())return;
-        SwitchChat(); Screen(5,names[provider]+" • F2 dita • Ctrl Enter envia • F3 agente");
+        SwitchChat(); Screen(5,names[provider]+" • F2 dita • F5 lê • Ctrl Enter envia • F10 ferramentas");
         question.Dock=DockStyle.Top;question.Height=100;question.TabIndex=0;history.TabIndex=1;
         body.Controls.Add(question);question.BringToFront();body.Controls.Add(history);history.BringToFront();question.Focus();
-        Say(names[provider]+". F2 dita. F5 lê. F3 edita o TXT. Conversa com memória. Control L limpa. Control Enter envia. Tab acessa o histórico.");
+        var active=Selected();
+        Say(active.Label+(active.External?". Online. Dados externos e possível cobrança.":". Offline. Sem envio para a nuvem.")+" F10 abre comandos, agentes e skills. "+current.enabled.Count+" instruções ativas. F2 dita. F5 lê. F3 edita o TXT. Conversa com memória. Control L limpa. Control Enter envia. Tab acessa o histórico.");
     }
     void Document(bool save){
         try {
@@ -233,26 +233,23 @@ partial class VoxIA : Form {
     protected override bool ProcessCmdKey(ref Message msg,Keys k){
         if(page==0 && ClassicKey(k))return true;
         if(pending==null && (page==2 || page==5)){
+            if(page==2 && (k==Keys.F1 || k==Keys.F9)){EditorMenu();return true;}
             if(k==Keys.F2){if((msg.LParam.ToInt64() & 0x40000000)==0)Dictate();return true;}
             if(k==(Keys.Control|Keys.Shift|Keys.Z)){UndoEdit();return true;}
             if(page==5 && k==Keys.F3){SendQuestion(true);return true;}
-            if(page==5 && k==(Keys.Control|Keys.L)){
-                if(Confirm("Limpar conversa e rascunho desta IA?")){
-                    current.turns.Clear();current.transcript=current.draft="";
-                    question.Clear();history.Clear();Say("Conversa limpa.");
-                }
-                return true;
-            }
+            if(page==5 && k==(Keys.Control|Keys.L)){ClearChat();return true;}
+            if(page==5 && (k==(Keys.Control|Keys.Up)||k==(Keys.Control|Keys.Down))){ReadTurn(k==(Keys.Control|Keys.Up)?-1:1);return true;}
+            if(page==5 && k==Keys.F10){Toolbox();return true;}
         }
         if(page==5 && k==Keys.F5){Say(history.Focused?history.SelectedText.Length>0?history.SelectedText:history.Text:question.Text);return true;}
-        if(k==Keys.F8){StopVoice();}
+        if(k==Keys.F8){mutedReply=true;StopVoice();}
         else if(k==(Keys.Control|Keys.Shift|Keys.F9)){voice=!voice;if(!voice)StopVoice();Say(speech==null?"Voz indisponível":voice?"Voz ativa":"Fala desativada");}
         else if(k==Keys.F6)Say(last);
-        else if(k==Keys.Escape && pending!=null)pending.Cancel();
+        else if(k==Keys.Escape && pending!=null){mutedReply=true;StopVoice();pending.Cancel();status.Text="Cancelando.";}
         else if(pending!=null && k==Keys.F1)Say("Esc cancela a consulta");
         else if(k==Keys.Escape && page>=11)Central();else if(k==Keys.Escape && Environment.GetCommandLineArgs().Contains("--ia"))Close();else if(k==Keys.Escape)Home();
         else if(k==Keys.F1)HelpPage();
-        else if(page==2 && k==Keys.F5)Say(editor.SelectionLength>0?editor.SelectedText:editor.Text);
+        else if(page==2 && k==Keys.F5)ReadEditor();
         else if(page==2 && k==(Keys.Control|Keys.S))Document(true);
         else if(page==2 && k==(Keys.Control|Keys.O))Document(false);
         else if(page==5 && k==(Keys.Control|Keys.Enter))SendQuestion();
@@ -262,6 +259,11 @@ partial class VoxIA : Form {
     async void SendQuestion(bool agent=false){
         if(pending!=null)return;
         string q=question.Text.Trim();if(q==""){Say("Digite uma pergunta");return;}
+        if(q.StartsWith("//"))q=q.Substring(1);
+        else if(q.StartsWith("/")){
+            if(agent)Say("Use Control Enter para comandos.");else Dispatch(q);
+            return;
+        }
         string path=file;
         byte[] before=null;
         string request=current.Prompt(q);
@@ -277,54 +279,41 @@ partial class VoxIA : Form {
                 request="Edite o texto conforme o pedido. Responda somente com o texto integral revisado, sem cercas Markdown. Pedido: "+q+"\nTexto original:\n"+source;
             }catch(Exception e){Say(e.Message);return;}
         }
-        pending=new CancellationTokenSource(300000);var token=pending.Token;question.ReadOnly=true;
-        Say("Consultando. Esc cancela.");
+        IProvider active;
+        try{active=Selected();}catch{Say("Não foi possível preparar o fornecedor. Confira a configuração.");return;}
+        if(active.External&&!Confirm("Online. Enviar para "+active.Label+" a pergunta, instruções e "+(agent?"o documento":"o contexto recente")+"? Pode haver cobrança adicional. A assinatura do chat não garante créditos de API."))return;
+        request=WithInstructions(request);
+        var operation=new CancellationTokenSource(300000);
+        pending=operation;var token=operation.Token;question.ReadOnly=true;
+        Say("Consultando "+active.Label+". Esc cancela.");
+        BeginReply();
+        string prefix="Você:\r\n"+q+"\r\n\r\n"+names[provider]+":\r\n";
+        bool configure=false;
+        if(!agent)history.AppendText(prefix);
+        var stream=new Progress<string>(fragment=>{
+            if(!agent && pending==operation && !token.IsCancellationRequested && !IsDisposed)StreamFragment(fragment);
+        });
         try {
-            int p=provider;
-            string result=await Task.Run(()=>Ask(p,request,token));
+            string result=await Task.Run(()=>active.Ask(request,((IProgress<string>)stream).Report,token));
             token.ThrowIfCancellationRequested();
-            if(String.IsNullOrWhiteSpace(result))throw new Exception("Resposta vazia.");
+            if(String.IsNullOrWhiteSpace(result))throw new ProviderError("Resposta vazia.");
             if(agent){Review(path,before,result);return;}
-            string turn="Você:\r\n"+q+"\r\n\r\n"+names[p]+":\r\n"+result+"\r\n\r\n";
-            current.Add(turn);history.AppendText(turn);question.Clear();Say(result);
-        } catch(OperationCanceledException){Say("Consulta cancelada ou tempo esgotado.");}
-        catch(Exception ex){Say(token.IsCancellationRequested?"Consulta interrompida.":"Falha na consulta. "+ex.Message);}
-        finally {pending.Dispose();pending=null;question.ReadOnly=false;}
-    }
-    static async Task<string> Ask(int p,string q,CancellationToken ct){
-        if(p<2){
-            string direct=Path.Combine(Path.GetDirectoryName(script),@"..\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe");string exe=p==0?(File.Exists(direct)?direct:node):claude;
-            if(!File.Exists(exe)||p==0&&!File.Exists(script))throw new Exception("Instale o programa indicado no manual.");
-            string args=p==0?"\""+script+"\" exec --ephemeral --skip-git-repo-check --sandbox read-only -":"-p --tools \"\" --no-session-persistence";
-            if(exe==direct)args="exec --ephemeral --skip-git-repo-check --sandbox read-only -";string dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"VoxIA-"+Guid.NewGuid())).FullName;
-            try {
-                var info=new ProcessStartInfo(exe,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=dir,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8};
-                using(var proc=Process.Start(info))
-                using(ct.Register(()=>{try{proc.Kill();}catch{}})){
-                    var output=proc.StandardOutput.ReadToEndAsync();var errors=proc.StandardError.ReadToEndAsync();
-                    byte[] data=Encoding.UTF8.GetBytes(q+"\n");
-                    proc.StandardInput.BaseStream.Write(data,0,data.Length);proc.StandardInput.Close();
-                    proc.WaitForExit();ct.ThrowIfCancellationRequested();
-                    await errors;
-                    if(proc.ExitCode!=0)throw new Exception("Confira o login e a versão do "+names[p]+".");
-                    return (await output).Trim();
-                }
-            } finally {try{Directory.Delete(dir);}catch{}}
-        }
-        Profile saved=p>=4?profiles[p-4]:null;
-        if(saved!=null)p=saved.Url=="local"?2:3;
-        string model=saved!=null?saved.Model:Env(p==2?"VOXIA_OLLAMA":"VOXIA_MODEL");
-        string url=p==2?"http://127.0.0.1:11434/v1/chat/completions":saved!=null?saved.Url:Env("VOXIA_URL");
-        string key=p==2?"":saved==null?Env("VOXIA_KEY"):saved.SessionKey;
-        Uri endpoint;
-        if(model=="" || !Uri.TryCreate(url,UriKind.Absolute,out endpoint) || p==3 && (endpoint.Scheme!="https" || key==""))throw new Exception("Configure o modelo e a conexão conforme o manual.");
-        using(var client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=p!=2})){
-            client.Timeout=TimeSpan.FromMinutes(5);
-            if(p==3)client.DefaultRequestHeaders.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",key);
-            var payload=json.Serialize(new {model=model,messages=new[]{new {role="user",content=q}},stream=false});
-            using(var response=await client.PostAsync(endpoint,new StringContent(payload,Encoding.UTF8,"application/json"),ct)){
-                response.EnsureSuccessStatusCode();
-                return Parse(await response.Content.ReadAsStringAsync());
+            current.Add(prefix+result+"\r\n\r\n");
+            current.responses.Add(result);current.position=current.responses.Count-1;
+            question.Clear();CompleteReply(result);
+        } catch(Exception ex){
+            if(!IsDisposed){
+                StopVoice();
+                configure=!token.IsCancellationRequested&&!active.External;
+                Say(token.IsCancellationRequested?"Consulta cancelada ou tempo esgotado.":ex is ProviderError?ex.Message:
+                    active.External?"Falha na consulta. Verifique a conexão e o login.":"Motor local indisponível. F5 no início abre conexões.");
+            }
+        }finally{
+            pending=null;operation.Dispose();
+            if(!IsDisposed){
+                history.Text=current.transcript;history.SelectionStart=history.TextLength;history.ScrollToCaret();
+                question.ReadOnly=false;question.Focus();
+                if(configure)status.Text=last+" Esc volta. F5 no início abre conexões.";
             }
         }
     }
@@ -364,16 +353,19 @@ partial class VoxIA : Form {
                     app.ClassicKey(Keys.F9);app.ClassicKey(Keys.Down);if(app.options.SelectedIndex!=1)return 6;
                     app.ClassicKey(Keys.Escape);app.ClassicKey(Keys.Escape);if(!app.confirm)return 7;
                     app.ClassicKey(Keys.N);app.ClassicKey(Keys.F4);if(app.page!=1)return 8;
-                    app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
+                    app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
                     if(app.page!=0 || app.body.Controls.Count!=1)return 3;
-                    File.WriteAllText("teste.log","VoxIA 0.4. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
+                    File.WriteAllText("teste.log","VoxIA 0.5. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
                 }
                 return 0;
             }catch(Exception e){File.WriteAllText("teste.log",e.ToString());return 1;}
         }
-        LoadProfiles();Application.Run(new VoxIA());return 0;
+        LoadProfiles();var main=new VoxIA();main.LoadLibrary();Application.Run(main);return 0;
     }
 }
+
+
+
 
 
 

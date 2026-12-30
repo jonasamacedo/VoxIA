@@ -1,0 +1,14 @@
+﻿*.exe
+*.zip
+*.log
+*.png
+*.bak
+*.gguf
+qa-*/
+teste-*/
+verificacao-*/
+out/
+.env
+conexoes.json
+instrucoes.json
+*.tmp
