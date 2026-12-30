@@ -1,0 +1,32 @@
+﻿VoxIA 0.3 experimental para Windows 64 bits com .NET Framework 4.8
+Abra VoxIA.exe. F9 ou setas abrem opções. F1 mostra a lista. Enter seleciona.
+Esc volta e na tela inicial pede confirmação de saída por S ou N.
+F4 escolhe a IA. F5 abre Conexões e instalações. F7 abre recursos VoxIA e ajuda adicional. F8 interrompe a fala.
+Ctrl Shift F9 alterna a fala. H anuncia hora e G anuncia data.
+E abre o editor, L abre o seletor de texto, C ajusta a voz sintética.
+O editor e a configuração são simplificados. As demais letras do menu tradicional ainda dependem do aplicativo original e não executam essas funções no VoxIA.
+A tela inicial usa o logotipo e gravações de C:\Winvox. Sem esses recursos há síntese alternativa. Não há cópia dos áudios no pacote. Textos novos usam SAPI.
+Para usar só a IA a partir de um atalho ou macro, execute C:\CodexJonas\VoxIA\VoxIA.exe --ia
+Nesse modo Esc fecha a janela após cancelar eventual consulta. Nenhuma macro foi alterada.
+
+E abre o editor. Ctrl O abre TXT UTF-8. Ctrl S salva como. F5 lê a seleção ou o texto.
+F4 seleciona o serviço e abre a conversa. Ctrl Enter envia. Tab acessa o histórico.
+Cada pergunta é independente. O histórico visual é compartilhado entre conectores e descartado ao sair.
+O editor permanece aberto em memória ao voltar ao menu. Salve antes de fechar.
+
+Conexões e instalações com F5
+Use setas e Enter. Esc volta. Tab avança nos formulários até o botão de confirmação.
+Para um serviço com API Chat Completions, escolha Adicionar conexão por API. Informe nome, endereço HTTPS completo terminado em /chat/completions, modelo e chave. Confira o domínio antes de aceitar. A conexão será usada apenas ao enviar uma pergunta. O cadastro não testa o login. Serviços podem cobrar.
+O perfil grava nome, URL e modelo em %LOCALAPPDATA%\VoxIA\conexoes.json. Nunca coloque chaves nesses campos. A chave digitada no campo próprio fica apenas na sessão. Remover a conexão não encerra sua conta.
+Para rodar modelos locais, escolha Obter Ollama para Windows. Conclua a instalação pelo site oficial e abra o Ollama. Escolha Instalar modelo pelo Ollama, informe o nome do catálogo em https://ollama.com/library e confirme o download. O tamanho depende do modelo. Se já tiver modelos, use Procurar modelos instalados. Selecione com Enter para cadastrar e escolha pelo F4. Remover o perfil mantém o modelo no disco.
+Referências https://docs.ollama.com/api/pull e https://docs.ollama.com/api/tags
+
+Configurações alternativas e conectores experimentais
+Codex via npm e Claude via instalação local precisam de login prévio nos respectivos programas.
+Codex é chamado em modo somente leitura e Claude com ferramentas desativadas. Agentes podem usar configurações locais e acessar dados. Não inclua segredos. Podem ocorrer cobranças. Esc tenta cancelar localmente e não desfaz um envio.
+Ollama usa a porta local 11434. Defina VOXIA_OLLAMA com o nome do modelo local já instalado.
+Para outra API compatível com Chat Completions, defina VOXIA_URL com o endereço HTTPS completo de chat/completions, VOXIA_MODEL com o modelo e VOXIA_KEY com a chave do serviço. Use apenas um endereço confiável e variáveis de sessão. Reinicie o aplicativo após configurar.
+Validação local sem consultas reais. O ambiente de teste reconheceu Maria mas não conseguiu sintetizar áudio. Confira a fala no Windows antes de depender dela.
+Código em VoxIA.cs e Central.cs. Compilação em build.ps1. VoxIA.exe --teste executa verificações locais e gera menu.png e teste.log na pasta atual.
+
+
