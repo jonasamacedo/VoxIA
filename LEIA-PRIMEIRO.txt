@@ -1,0 +1,20 @@
+VoxIA 0.3 experimental para Windows 64 bits com .NET Framework 4.8
+
+Extraia todos os arquivos do ZIP para uma pasta sua. Abra VoxIA.exe.
+O aplicativo é independente. Para a abertura com o logo e as gravações originais,
+é preciso ter o DOSVOX em C:\Winvox. Sem ele, o VoxIA tenta usar a voz do Windows.
+O executável não tem assinatura digital. Caso o Windows bloqueie a abertura,
+anote o aviso para o Jonas. Não desative as proteções do computador.
+
+Primeiro teste, sem conta e sem internet
+1. Confira se a saudação corresponde ao horário e se a pergunta é falada.
+2. Tecle F9, percorra as opções com as setas e volte com Esc.
+3. Tecle E, digite uma frase, use F5 para ler e F8 para interromper. Esc volta.
+4. Na tela inicial, F5 abre Conexões e instalações. Esc volta.
+5. Esc na tela inicial pede confirmação para sair. S confirma e N cancela.
+
+Para conversar com IA, use F4. É preciso configurar um serviço ou modelo.
+Este pacote não traz contas, chaves nem modelos. Consulte Manual.txt.
+Use perguntas fictícias. Não envie senhas, chaves ou dados pessoais.
+Para relatar problemas, informe a tecla usada, o que apareceu e o que ouviu.
+
