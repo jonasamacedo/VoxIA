@@ -10,3 +10,7 @@
 - O instalador de atalho exige seleção e confirmação do INI. A remoção só apaga a entrada da instalação correspondente. A restauração substitui o INI inteiro e guarda a versão anterior. Nunca use a cópia de fábrica para cadastrar o atalho.
 
 Referências de privacidade da [OpenAI](https://developers.openai.com/api/docs/guides/your-data), do [Ollama](https://docs.ollama.com/faq) e do [ditado do Windows](https://support.microsoft.com/pt-br/accessibility/windows/use-voice-typing-to-talk-instead-of-type-on-your-pc).
+
+## Correio e agenda
+
+A autorização da conversa não inclui e-mails. Cada envio do assunto e texto para resumo ou rascunho exige aprovação específica. Considere conteúdo e respostas não confiáveis. A agenda local salva título e horários em texto aberto. O aplicativo não envia e-mails ou convites. Consulte CORREIO-AGENDA.md.

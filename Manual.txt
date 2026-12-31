@@ -60,3 +60,21 @@ Codex é chamado em modo somente leitura e Claude com ferramentas desativadas. A
 Ollama usa a porta local 11434. Defina VOXIA_OLLAMA com o nome do modelo local já instalado.
 Para outra API compatível com Chat Completions, defina VOXIA_URL com o endereço HTTPS completo de chat/completions, VOXIA_MODEL com o modelo e VOXIA_KEY com a chave do serviço. Use apenas um endereço confiável e variáveis de sessão. Reinicie o aplicativo após configurar.
 Para compilar a partir dos fontes, execute build.cmd qa. Na versão extraída, VoxIA.exe --teste executa verificações locais e gera capturas, teste.log e qa-tempo.txt na pasta de trabalho. Use uma pasta gravável dedicada.
+
+## Teste pelo teclado
+
+1. Extraia o ZIP. Abra VoxIA.exe e pressione F11 no início. Selecione Abrir cartas e use o arquivo Exemplo.eml extraído. Você também pode selecionar até 30 arquivos locais .car ou .eml de até 5 MiB cada. A nova seleção substitui a lista anterior.
+2. Use as setas para ouvir o assunto, o remetente e a data quando disponível. Enter abre as ações. Escolha Ler a carta. F5 lê a seleção ou o texto, F8 interrompe e Esc volta.
+3. Experimente Ouvir destaques sem IA. O programa seleciona frases com possíveis pedidos, prazos, datas e horários. É uma seleção de trechos e pode omitir contexto. Confira a carta.
+4. Para usar IA, selecione antes o fornecedor com F4 na tela inicial. Abra a conversa, volte com Esc e use F11. O padrão é Ollama local. Também funcionam llama.cpp ou uma API HTTP configurada. Comandos CLI não recebem cartas, porque mensagens não confiáveis podem tentar induzir ações. Sem modelo instalado, use os destaques. Cada resumo ou rascunho pede S ou N. Um serviço externo pode cobrar e receber dados pessoais do assunto e do corpo, inclusive assinaturas e mensagens citadas. Não são adicionados histórico de conversa, skills ou anexos.
+5. O rascunho pode ser editado e salvo em TXT com Ctrl S. Esc descarta o texto em edição. Revise e envie por seu programa de e-mail se desejar. O VoxIA não envia mensagens.
+6. Na leitura, pressione Ctrl M ou escolha Marcar reunião. Confira a linha proposta. Para o exemplo ela é "18/03/2030 14:30 60 Encontro de leitura". São data, hora local do Windows, duração em minutos e título. Selecione a linha com Ctrl A para substituir tudo. F5 lê. Ctrl Enter revisa, S confirma e N cancela.
+7. A sugestão usa a primeira data explícita com ano de quatro dígitos e o primeiro horário reconhecido. Não resolve datas relativas, fusos ou mensagens com múltiplos eventos. A duração inicial é 60 minutos. Revise sempre. Datas inválidas ou passadas e sobreposições na agenda do VoxIA são recusadas.
+8. F11 também permite marcar uma reunião sem e-mail. Em Próximos compromissos, Enter abre opções para exportar um .ics ou cancelar localmente. Importar o arquivo num calendário externo é uma ação separada. Não há sincronização, convite a participantes ou alarme automático.
+
+## Armazenamento e limites
+
+A leitura usa CDO.Message do Windows e não abre links nem executa anexos. Se o componente estiver ausente ou o formato não for reconhecido, a carta pode ser recusada. Mensagens HTML têm conversão limitada. A lista é temporária. Para esvaziá-la, use Limpar cartas da memória ou feche o VoxIA. Os textos selecionados não são copiados para um banco de mensagens. Não há garantia de apagamento físico da memória.
+
+Os compromissos são gravados em %LOCALAPPDATA%\VoxIA\Agenda como arquivos .ics com título e horário em UTC. Cancelar move o arquivo para a subpasta Cancelados. Os arquivos não são cifrados. A agenda não inclui o corpo do e-mail, mas o título pode conter informações pessoais. Use títulos adequados. A exportação não substitui arquivos existentes.
+

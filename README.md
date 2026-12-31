@@ -2,11 +2,15 @@
 
 Assistente independente em português brasileiro, com editor TXT, voz SAPI e integração opcional com o DOSVOX. A interface funciona sem conta e sem internet. Para gerar respostas offline, é preciso instalar um motor e um modelo local. Esta branch é de avaliação. A inferência com os modelos reais ainda aguarda validação.
 
-**[Baixar VoxIA 0.5 experimental para Windows (ZIP)](https://raw.githubusercontent.com/jonasamacedo/VoxIA/refs/heads/feature/voxia-0.5-offline-first/VoxIA-0.5-conversa-Windows.zip)** · [Conferir SHA-256](VoxIA-0.5-conversa-Windows.zip.sha256)
+**[Baixar VoxIA 0.5 experimental para Windows (ZIP)](https://raw.githubusercontent.com/jonasamacedo/VoxIA/refs/heads/feature/voxia-0.5-offline-first/VoxIA-0.5-correio-Windows.zip)** · [Conferir SHA-256](VoxIA-0.5-correio-Windows.zip.sha256)
 
 Extraia todos os arquivos e abra VoxIA.exe. Você pode testar o editor e a leitura sem instalar IA. O ZIP não inclui modelos nem instaladores de motores.
 
 Na primeira pergunta online, tecle **S** para autorizar a conexão até fechar o VoxIA. **N** ou **Esc** cancela e mantém o texto. As próximas perguntas nessa conexão seguem sem novos avisos. Documentos e comandos avançados exigem confirmação separada.
+
+## Correio e agenda
+
+F11 abre o leitor de cartas baixadas e a agenda local. Veja [o roteiro do teste](docs/CORREIO-AGENDA.md) e a carta fictícia Exemplo.eml. A leitura e a agenda funcionam sem conta e sem modelo de IA.
 
 ## Primeiro uso
 

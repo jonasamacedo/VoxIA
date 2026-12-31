@@ -1,5 +1,10 @@
 ﻿# Alterações
 
+## Experimento de correio e agenda
+
+- F11 lê cartas CAR e EML, destaca pedidos, oferece resumo e rascunho com consentimento e cria compromissos locais exportáveis em ICS.
+- Autoteste com janela Windows Forms e detecção de encerramento anormal no build.cmd.
+
 ## 0.5 experimental • revisão de conversa
 
 - Perguntas online pedem autorização uma vez por conexão, com S ou N na própria conversa. Documentos e comandos diretos continuam exigindo confirmação separada.

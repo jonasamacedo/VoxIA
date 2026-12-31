@@ -117,7 +117,7 @@ partial class VoxIA : Form {
         grid.Controls.Add(info,0,4);
         prompt=line("VoxIA - O que você deseja?",Color.White);prompt.BackColor=Color.DarkBlue;prompt.TextAlign=ContentAlignment.MiddleLeft;prompt.AccessibleRole=AccessibleRole.Alert;
         grid.Controls.Add(prompt,0,5);
-        grid.Controls.Add(line("F1 Ajuda   F9 Opções   F4 Conversar   F5 Conexões e instalações   F7 VoxIA",Color.White),0,6);
+        grid.Controls.Add(line("F1 Ajuda   F9 Opções   F4 Conversar   F5 Conexões e instalações   F7 VoxIA   F11 Correio",Color.White),0,6);
         grid.Resize+=(o,e)=>{
             float px=Math.Max(9,Math.Min(grid.ClientSize.Height/32f,grid.ClientSize.Width/50f));
             var prev=grid.Font;grid.Font=new Font("Consolas",px,FontStyle.Regular,GraphicsUnit.Pixel);
@@ -132,7 +132,7 @@ partial class VoxIA : Form {
         options=new ListBox{Dock=DockStyle.Fill,BackColor=Color.Purple,ForeColor=Color.White,AccessibleName=help?"Ajuda":"Opções",IntegralHeight=false};
         for(int i=0;i<letters.Length;i++)options.Items.Add(letters[i]+" - "+titles[i]);
         options.Items.Add("F4 - Inteligência artificial");
-        options.Items.Add("F5 - Conexões e instalações");options.Items.Add("F7 - Recursos VoxIA");
+        options.Items.Add("F5 - Conexões e instalações");options.Items.Add("F7 - Recursos VoxIA");options.Items.Add("F11 - Correio e agenda");
         options.SelectedIndexChanged+=(a,b)=>{
             int i=options.SelectedIndex;
             if(i<0)return;
@@ -159,10 +159,10 @@ partial class VoxIA : Form {
         }
         if(k==Keys.Enter&&options!=null){
             int i=options.SelectedIndex;
-            k=i<letters.Length?(Keys)letters[i]:i==letters.Length?Keys.F4:i==letters.Length+1?Keys.F5:Keys.F7;
+            k=i<letters.Length?(Keys)letters[i]:i==letters.Length?Keys.F4:i==letters.Length+1?Keys.F5:i==letters.Length+2?Keys.F7:Keys.F11;
         }
         if(k==Keys.F4)Choose(1);
-        else if(k==Keys.F5)Central();else if(k==Keys.F7)ResourcesMenu();
+        else if(k==Keys.F5)Central();else if(k==Keys.F7)ResourcesMenu();else if(k==Keys.F11)MailMenu();
         else if(k==Keys.E)Choose(2);
         else if(k==Keys.L){Choose(2);Document(false);}
         else if(k==Keys.C)Choose(3);
@@ -195,7 +195,7 @@ partial class VoxIA : Form {
     void HelpPage(){
         Screen(4,"Ajuda");
         var help=Box("Ajuda");help.ReadOnly=true;
-        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA.\r\nNa primeira pergunta online, S autoriza a conexão até fechar o VoxIA. N ou Esc cancela. F10 abre comandos, agentes e skills. Use /codex ou /claude com argumentos e Control Enter. Tab muda de campo. Ctrl Enter envia a pergunta. Control e setas para cima ou baixo percorrem respostas. F4 na conversa abre a configuração. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, F1 e F9 abrem o menu. "+DictationHelp+" Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
+        help.Text="Esc volta ou cancela a consulta. F6 repete. F8 interrompe a fala. Ctrl Shift F9 alterna a voz. F4 abre a IA. F5 no início abre conexões e instalações. F7 abre os recursos VoxIA. F11 no início abre correio e agenda.\r\nNa primeira pergunta online, S autoriza a conexão até fechar o VoxIA. N ou Esc cancela. F10 abre comandos, agentes e skills. Use /codex ou /claude com argumentos e Control Enter. Tab muda de campo. Ctrl Enter envia a pergunta. Control e setas para cima ou baixo percorrem respostas. F4 na conversa abre a configuração. F2 abre o ditado do Windows no editor e na pergunta. F3 na conversa propõe editar o TXT aberto. Control Shift Z desfaz a última edição do agente. Control L limpa a conversa atual. Até seis trocas recentes são reenviadas à mesma IA. O VoxIA passa a pergunta ao conector. Agentes podem consultar arquivos locais. Evite dados sensíveis. O serviço pode cobrar pelo uso.\r\nNo editor, F1 e F9 abrem o menu. "+DictationHelp+" Ctrl O abre TXT em UTF-8, Ctrl S salva e F5 lê o texto ou a seleção.";
         body.Controls.Add(help);help.BringToFront();help.Focus();Say(help.Text);
     }
     void Chat(){if(!Ready())return;
@@ -238,7 +238,7 @@ partial class VoxIA : Form {
         noticeBox.Text=message+"\r\nS para sim. N ou Esc para cancelar. F6 repete.";
         body.Controls.Add(noticeBox);
         noticeBox.BringToFront();
-        history.BringToFront();
+        foreach(Control c in body.Controls.Cast<Control>().ToArray())if(c.Dock==DockStyle.Fill)c.BringToFront();
         noticeBox.Focus();noticeBox.Select(0,0);
         Say(noticeBox.Text);
         return choice.Task;
@@ -251,7 +251,7 @@ partial class VoxIA : Form {
         question.ReadOnly=false;
         question.Focus();
         StopVoice();
-        if(!yes)Say("Envio cancelado. O texto foi mantido.");
+        if(!yes)Say(page>=20?"Operação cancelada.":"Envio cancelado. O texto foi mantido.");
         choice.SetResult(yes);
     }
     protected override bool ProcessCmdKey(ref Message msg,Keys k){
@@ -262,6 +262,7 @@ partial class VoxIA : Form {
             else if(k==(Keys.Alt|Keys.F4))return base.ProcessCmdKey(ref msg,k);
             return true;
         }
+        if(MailKey(k))return true;
         if(page==0 && ClassicKey(k))return true;
         if(pending==null && (page==2 || page==5)){
             if(page==2 && (k==Keys.F1 || k==Keys.F9)){EditorMenu();return true;}
@@ -365,51 +366,50 @@ partial class VoxIA : Form {
                 Task.Run(()=>TestProviders()).GetAwaiter().GetResult();
                 if(Parse("{\"choices\":[{\"message\":{\"content\":\"olá\"}}]}")!="olá")return 2;
                 using(var app=new VoxIA()){
-                    app.voice=false;app.Opacity=0;app.ShowInTaskbar=false;app.Show();Application.DoEvents();using(var bmp=new Bitmap(app.Width,app.Height)){app.DrawToBitmap(bmp,new Rectangle(0,0,app.Width,app.Height));bmp.Save("menu.png");}if(Greeting(4)!="DV_BOANOI"||Greeting(5)!="DV_BOMDIA"||Greeting(11)!="DV_BOMDIA"||Greeting(12)!="DV_BOATAR"||Greeting(17)!="DV_BOATAR"||Greeting(18)!="DV_BOANOI")return 5;
-                    app.ClassicKey(Keys.F5);if(app.page!=10)return 9;
-                    using(var snap=new Bitmap(app.Width,app.Height)){
-                        app.DrawToBitmap(snap,new Rectangle(0,0,app.Width,app.Height));snap.Save("central.png");
-                    }
-                    {
-                        folder=Path.Combine(Path.GetTempPath(),"VoxIATeste-"+Guid.NewGuid());
-                        database=Path.Combine(folder,"teste.json");
-                        string address="https://example.org/v1/chat/completions";
-                        string dummy="chave-ficticia-de-teste";
-                        try{
-                            var sample=new Profile{Name="Teste",Url=address,Model="demo",SessionKey=dummy};
-                            Commit(new List<Profile>{sample});
-                            profiles.Clear();LoadProfiles();
-                            if(profiles.Count!=1||File.ReadAllText(database).Contains(dummy)||profiles[0].SessionKey!=null)return 14;
-                            Commit(new List<Profile>());LoadProfiles();if(profiles.Count!=0)return 15;
-                        }finally{if(File.Exists(database))File.Delete(database);if(Directory.Exists(folder))Directory.Delete(folder);}
-                    }
-                    app.FormFields(false);if(app.page!=12)return 10;using(var snap=new Bitmap(app.Width,app.Height)){app.DrawToBitmap(snap,new Rectangle(0,0,app.Width,app.Height));snap.Save("campos.png");}
-                    app.FormFields(true);app.Home();
-                    if(!ValidModel("llama3:8b")||ValidModel("a & b")||ValidUrl("http://example.org/chat/completions")||!ValidUrl("https://example.org/v1/chat/completions"))return 11;
-                    if(Models("{\"models\":[{\"name\":\"exemplo\"}]}")[0]!="exemplo")return 12;
-                    app.ClassicKey(Keys.F9);app.ClassicKey(Keys.Down);if(app.options.SelectedIndex!=1)return 6;
-                    app.ClassicKey(Keys.Escape);app.ClassicKey(Keys.Escape);if(!app.confirm)return 7;
-                    app.ClassicKey(Keys.N);app.ClassicKey(Keys.F4);if(app.page!=1)return 8;
-                    app.TestOnlineConsent();app.TestConversation();app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
-                    if(app.page!=0 || app.body.Controls.Count!=1)return 3;
-                    File.WriteAllText("teste.log","VoxIA 0.5 offline. Permissão por conexão, recusa, segundo envio e comando separado OK. Conversa local simulada, falha sem migração, mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
+                    app.voice=false;app.Opacity=0;app.ShowInTaskbar=false;
+                    int result=1;
+                    Exception failure=null;
+                    app.Shown+=(sender,ev)=>app.BeginInvoke(new Action(()=>{
+                        try{result=TestScreens(app);}catch(Exception ex){failure=ex;}
+                        finally{app.dirty=false;app.Close();}
+                    }));
+                    Application.Run(app);
+                    if(failure!=null)throw failure;
+                    return result;
                 }
-                return 0;
             }catch(Exception e){File.WriteAllText("teste.log",e.GetBaseException().GetType().Name+" "+(e.GetType()==typeof(Exception)?e.Message:"")+Environment.NewLine+e.GetBaseException().StackTrace);return 1;}
         }
         LoadProfiles();var main=new VoxIA();main.LoadLibrary();Application.Run(main);return 0;
     }
+    static int TestScreens(VoxIA app){
+        using(var bmp=new Bitmap(app.Width,app.Height)){app.DrawToBitmap(bmp,new Rectangle(0,0,app.Width,app.Height));bmp.Save("menu.png");}if(Greeting(4)!="DV_BOANOI"||Greeting(5)!="DV_BOMDIA"||Greeting(11)!="DV_BOMDIA"||Greeting(12)!="DV_BOATAR"||Greeting(17)!="DV_BOATAR"||Greeting(18)!="DV_BOANOI")return 5;
+        app.ClassicKey(Keys.F5);if(app.page!=10)return 9;
+        using(var snap=new Bitmap(app.Width,app.Height)){
+            app.DrawToBitmap(snap,new Rectangle(0,0,app.Width,app.Height));snap.Save("central.png");
+        }
+        {
+            folder=Path.Combine(Path.GetTempPath(),"VoxIATeste-"+Guid.NewGuid());
+            database=Path.Combine(folder,"teste.json");
+            string address="https://example.org/v1/chat/completions";
+            string dummy="chave-ficticia-de-teste";
+            try{
+                var sample=new Profile{Name="Teste",Url=address,Model="demo",SessionKey=dummy};
+                Commit(new List<Profile>{sample});
+                profiles.Clear();LoadProfiles();
+                if(profiles.Count!=1||File.ReadAllText(database).Contains(dummy)||profiles[0].SessionKey!=null)return 14;
+                Commit(new List<Profile>());LoadProfiles();if(profiles.Count!=0)return 15;
+            }finally{if(File.Exists(database))File.Delete(database);if(Directory.Exists(folder))Directory.Delete(folder);}
+        }
+        app.FormFields(false);if(app.page!=12)return 10;using(var snap=new Bitmap(app.Width,app.Height)){app.DrawToBitmap(snap,new Rectangle(0,0,app.Width,app.Height));snap.Save("campos.png");}
+        app.FormFields(true);app.Home();
+        if(!ValidModel("llama3:8b")||ValidModel("a & b")||ValidUrl("http://example.org/chat/completions")||!ValidUrl("https://example.org/v1/chat/completions"))return 11;
+        if(Models("{\"models\":[{\"name\":\"exemplo\"}]}")[0]!="exemplo")return 12;
+        app.ClassicKey(Keys.F9);app.ClassicKey(Keys.Down);if(app.options.SelectedIndex!=1)return 6;
+        app.ClassicKey(Keys.Escape);app.ClassicKey(Keys.Escape);if(!app.confirm)return 7;
+        app.ClassicKey(Keys.N);app.ClassicKey(Keys.F4);if(app.page!=1)return 8;
+        app.TestMail();app.TestOnlineConsent();app.TestConversation();app.TestAccessibility();app.TestTools();app.TestResources();app.Chat();if(app.history.Height<50 || app.question.Top<40)return 4;app.HelpPage();app.Home();
+        if(app.page!=0 || app.body.Controls.Count!=1)return 3;
+        File.WriteAllText("teste.log","VoxIA 0.5 offline. Correio e agenda fictícios OK. Permissão por conexão, recusa, segundo envio e comando separado OK. Conversa local simulada, falha sem migração, mocks HTTP, SSE, NDJSON, 401, filtros, F8, Esc, navegação e INI restaurado OK. Biblioteca, ativação, isolamento de agentes e comandos. Contexto, isolamento, backup, restauração, conflito, menu simulado, conexão sem chave no disco, campos, validação, catálogo simulado, horários, F9, seta, Esc, N, F4, telas e resposta simulada OK. Voz inicializada: "+(app.speech==null?"não":(string)app.speech.Voice.GetDescription())+" Codex: "+(File.Exists(node)&&File.Exists(script))+" Claude: "+File.Exists(claude));
+        return 0;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

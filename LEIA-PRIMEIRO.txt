@@ -1,4 +1,6 @@
-﻿VoxIA 0.5 • prioridade local. No editor, F1 ou F9 abre o menu. F5 lê a seleção ou todo o texto. F8 interrompe a leitura. F6 repete a última orientação.
+﻿Novo nesta revisão. F11 abre Correio e agenda. Escolha Abrir cartas e selecione Exemplo.eml. Ctrl M durante a leitura propõe uma reunião. Confira os detalhes antes de salvar. Nada é enviado automaticamente. Veja CORREIO-AGENDA.md.
+
+VoxIA 0.5 • prioridade local. No editor, F1 ou F9 abre o menu. F5 lê a seleção ou todo o texto. F8 interrompe a leitura. F6 repete a última orientação.
 VoxIA 0.5 experimental local para Windows 64 bits com .NET Framework 4.8
 
 Extraia o ZIP. Abra VoxIA.exe. O aplicativo não tem assinatura digital. Se o Windows bloquear, mantenha as proteções ativas e registre o aviso.
